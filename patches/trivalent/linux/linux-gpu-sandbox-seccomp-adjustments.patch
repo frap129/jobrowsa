@@ -18,7 +18,7 @@ index 88e6b30e29..99ea7cc399 100644
                F_SETLKW,
                F_GETLK,
                F_DUPFD,
-+#if defined(__x86_64__)
++#if defined(F_DUPFD_QUERY)
 +              F_DUPFD_QUERY,
 +#endif
                F_DUPFD_CLOEXEC},

@@ -88,7 +88,7 @@ patches/third_party/vanadium/0083-disable-media-router-by-default.patch 87eba07f
 patches/third_party/vanadium/0113-disable-more-optimization-guides-features-by-default.patch ad5b61e7b3e5e4972fc8250fa42bafbc83e12b88 pristine
 patches/third_party/vanadium/0125-enable-dubious-Do-Not-Track-feature-by-default.patch 4e5087f8cbcdd000d9d729e38c8ff60195f21aff adapted
 patches/third_party/vanadium/modified-Restriction-of-dynamic-code-execution-via-seccomp-bp.patch 7c393a9f0960bdb6b937402dade9ddab7a75ddf7 pristine
-patches/trivalent/linux/linux-gpu-sandbox-seccomp-adjustments.patch d3e79929d31a54816c4e19a4cf9f6ccf5cc829cf pristine
+patches/trivalent/linux/linux-gpu-sandbox-seccomp-adjustments.patch d3e79929d31a54816c4e19a4cf9f6ccf5cc829cf adapted
 patches/third_party/vanadium/0109-Disable-detailed-language-settings-by-default.patch ee98ffad060ed80a6570301c0ccd40c3c36c4af7 pristine
 patches/third_party/vanadium/0124-enable-partitioning-connections-by-default.patch a2e637548dcd9b8ba5aecd416d66651c9b83e7fa pristine
 patches/third_party/vanadium/0087-disable-unused-safe-browsing-option-by-default.patch 1cf4dabf1ad2aa4a332f2707aca4da6bec55024f dropped
