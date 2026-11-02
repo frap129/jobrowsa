@@ -1,7 +1,7 @@
 # trivalent.manifest - provenance for vendored secureblue/Trivalent patches
 # header: pinned upstream snapshot commit
 # entries: <upstream-path> <upstream-blob-sha> <disposition: pristine|adapted|dropped>
-trivalent-snapshot 6d6d812a76af61041fc2abc515769d2ad1d93c18
+trivalent-snapshot 7df503a0488a06cd3e4dc5a77f9bd20ed759ef37
 patches/third_party/vanadium/modified-block-playing-protected-media-by-default.patch 1495e5911c8f4b1cd628768d918a7a9de6448d84 adapted
 patches/third_party/vanadium/modified-disable-seed-based-field-trials.patch b211f74098d85695c7f2c281392a1ba3cef6092c adapted
 patches/trivalent/add-dark-mode-toolbar-toggle.patch e2ed4c8502a4c80296da2235017dd10a501825d4 adapted
@@ -20,7 +20,7 @@ patches/trivalent/expose-flags.patch fcd5ad2df4c7e00604820404ba80f993ad9dc4d1 ad
 patches/trivalent/force-disable-safe-browsing.patch 19fab52be1c35cbd9db9426a931569cf23e39a75 adapted
 patches/trivalent/force-third-party-ntp.patch bdb0036ecb4139949cbfed32292b99fc27352cc0 adapted
 patches/trivalent/hide-ui-popup-text.patch 65ba4c73c86ea5772cc78cc74daf173198465471 pristine
-patches/trivalent/increase-style-filter-limits.patch 88f5d9b4aeb5d8f751b92f8736ecb32a2bc58ca4 pristine
+patches/trivalent/increase-style-filter-limits.patch 4d49695c2be06efb7c81ad79ede25f89d0f3e171 pristine
 patches/trivalent/privacy/add-cross-origin-referrer-clearing-feature.patch 890609676178305b0a13c2474dc6a0e1f3f32c54 adapted
 patches/trivalent/privacy/clear-windowname-property-across-contexts.patch 2e944d90a2b599e0ddbb5d9c564c234c0ac33da0 pristine
 patches/trivalent/privacy/disable-ai-features-and-components-by-default.patch c884fcac94f2f381bcffdceae7e813815a2b331f adapted
