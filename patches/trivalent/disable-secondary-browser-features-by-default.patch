@@ -13,31 +13,31 @@ See the License for the specific language governing permissions and limitations 
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -269,5 +269,5 @@
+@@ -283,5 +283,5 @@
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
 -BASE_FEATURE(kTabHoverCardImages, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_FEATURE(kTabHoverCardImages, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kTabStripNewTabButtonFlickerFix, base::FEATURE_ENABLED_BY_DEFAULT);
+
+ BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/chrome/browser/sharing_hub/sharing_hub_features.cc b/chrome/browser/sharing_hub/sharing_hub_features.cc
 --- a/chrome/browser/sharing_hub/sharing_hub_features.cc
 +++ b/chrome/browser/sharing_hub/sharing_hub_features.cc
 @@ -70,7 +70,7 @@
- 
+
  #if !BUILDFLAG(IS_ANDROID) && !BUILDFLAG(IS_CHROMEOS)
  void RegisterProfilePrefs(PrefRegistrySimple* registry) {
 -  registry->RegisterBooleanPref(prefs::kDesktopSharingHubEnabled, true);
 +  registry->RegisterBooleanPref(prefs::kDesktopSharingHubEnabled, false);
  }
  #endif
- 
+
 diff --git a/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.cc b/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.cc
 --- a/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.cc
 +++ b/chrome/browser/ui/toolbar/chrome_labs/chrome_labs_prefs.cc
 @@ -50,7 +50,7 @@
  const int kChromeLabsNewExperimentPrefValue = -1;
- 
+
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
 -  registry->RegisterBooleanPref(kBrowserLabsEnabledEnterprisePolicy, true);
 +  registry->RegisterBooleanPref(kBrowserLabsEnabledEnterprisePolicy, false);
@@ -48,11 +48,11 @@ diff --git a/components/collaboration/public/pref_names.cc b/components/collabor
 --- a/components/collaboration/public/pref_names.cc
 +++ b/components/collaboration/public/pref_names.cc
 @@ -13,7 +13,7 @@
- 
+
  void RegisterProfilePrefs(PrefRegistrySimple* registry) {
    registry->RegisterIntegerPref(kSharedTabGroupsManagedAccountSetting,
 -                                0 /* Allowed */);
 +                                1);
  }
- 
+
  }  // namespace collaboration::prefs

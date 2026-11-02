@@ -17,11 +17,11 @@ index 1a32e5a5ad..9df5c6b3bf 100644
 @@ -18,13 +18,16 @@
  #include "ui/views/style/platform_style.h"
  #include "ui/views/view.h"
- 
+
 +#include "ui/views/views_features.h"
 +
  namespace views {
- 
+
  SelectionController::SelectionController(SelectionControllerDelegate* delegate)
      : delegate_(delegate) {
    // If selection clipboard is used, update it on a text selection.
@@ -31,17 +31,17 @@ index 1a32e5a5ad..9df5c6b3bf 100644
 +      base::FeatureList::IsEnabled(features::kMiddleClickCopyPaste)) {
      set_handles_selection_clipboard(true);
    }
- 
+
 diff --git a/ui/views/views_features.cc b/ui/views/views_features.cc
 --- a/ui/views/views_features.cc
 +++ b/ui/views/views_features.cc
 @@ -10,6 +10,8 @@
  namespace views::features {
- 
+
  // Please keep alphabetized.
 +
 +BASE_FEATURE(kMiddleClickCopyPaste, base::FEATURE_ENABLED_BY_DEFAULT);
- 
+
  // When enabled, the screen capture exclusion feature (such as
  // SetExcludeFromScreenCapture) is allowed even when running inside a remote
 diff --git a/ui/views/views_features.h b/ui/views/views_features.h
@@ -49,12 +49,12 @@ diff --git a/ui/views/views_features.h b/ui/views/views_features.h
 +++ b/ui/views/views_features.h
 @@ -12,6 +12,7 @@
  namespace views::features {
- 
+
  // Please keep alphabetized.
 +VIEWS_EXPORT BASE_DECLARE_FEATURE(kMiddleClickCopyPaste);
  VIEWS_EXPORT BASE_DECLARE_FEATURE(kAllowWindowCaptureExclusionInRemoteSessions);
  VIEWS_EXPORT BASE_DECLARE_FEATURE(kApplyInitialUrlToWebContents);
- VIEWS_EXPORT BASE_DECLARE_FEATURE(kDeferHWNDMessageHandlerDestruction);
+ VIEWS_EXPORT BASE_DECLARE_FEATURE(kEnableInputProtection);
 diff --git a/third_party/blink/renderer/core/editing/selection_controller.cc b/third_party/blink/renderer/core/editing/selection_controller.cc
 index 5e867c3f30..695e5f5704 100644
 --- a/third_party/blink/renderer/core/editing/selection_controller.cc
@@ -62,16 +62,16 @@ index 5e867c3f30..695e5f5704 100644
 @@ -66,6 +66,8 @@
  #include "ui/base/mojom/menu_source_type.mojom-blink.h"
  #include "ui/gfx/geometry/point_conversions.h"
- 
+
 +#include "ui/views/views_features.h"
 +
  namespace blink {
- 
+
  SelectionController::SelectionController(LocalFrame& frame)
 @@ -1295,6 +1297,11 @@ bool SelectionController::HandlePasteGlobalSelection(
      return false;
    }
- 
+
 +  // Disable middle click paste if features disable it
 +  if (RuntimeEnabledFeatures::MiddleClickAutoscrollEnabled() ||
 +      !base::FeatureList::IsEnabled(views::features::kMiddleClickCopyPaste))

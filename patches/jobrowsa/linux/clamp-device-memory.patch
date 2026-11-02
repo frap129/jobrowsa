@@ -109,16 +109,14 @@
 +}  // namespace blink
 --- a/third_party/blink/public/common/device_memory/approximated_device_memory.h
 +++ b/third_party/blink/public/common/device_memory/approximated_device_memory.h
-@@ -24,9 +24,10 @@ class ApproximatedDeviceMemory {
- 
-   // Override the value of the physical memory for testing.
+@@ -26,7 +26,8 @@
    static void BLINK_COMMON_EXPORT SetPhysicalMemoryMBForTesting(int64_t);
- 
-   private:
+
+  private:
 -  static void CalculateAndSetApproximatedDeviceMemory();
 +  static void CalculateAndSetApproximatedDeviceMemory(
 +      unsigned logical_processors);
- 
+
    static float approximated_device_memory_gb_;
    static int64_t physical_memory_mb_;
 --- a/third_party/blink/common/device_memory/approximated_device_memory.cc
@@ -130,16 +128,16 @@
 +#include "build/build_config.h"
 +#include "third_party/blink/public/common/device_memory/hardware_profile.h"
  #include "third_party/blink/public/common/features.h"
- 
+
  namespace blink {
- 
+
 @@ -25 +27,2 @@ void ApproximatedDeviceMemory::Initialize() {
 -  CalculateAndSetApproximatedDeviceMemory();
 +  CalculateAndSetApproximatedDeviceMemory(
 +      ::base::SysInfo::NumberOfProcessors());
 @@ -31,7 +34,8 @@ float ApproximatedDeviceMemory::GetApproximatedDeviceMemory() {
  }
- 
+
  // static
 -void ApproximatedDeviceMemory::CalculateAndSetApproximatedDeviceMemory() {
 +void ApproximatedDeviceMemory::CalculateAndSetApproximatedDeviceMemory(
@@ -166,7 +164,7 @@
 +  }
 +#endif
  }
- 
+
  // static
 @@ -83,6 +101,7 @@ void ApproximatedDeviceMemory::SetPhysicalMemoryMBForTesting(
      int64_t physical_memory_mb) {
@@ -175,5 +173,5 @@
 +  CalculateAndSetApproximatedDeviceMemory(
 +      ::base::SysInfo::NumberOfProcessors());
  }
- 
+
  }  // namespace blink

@@ -1,9 +1,9 @@
 --- a/build/config/compiler/BUILD.gn
 +++ b/build/config/compiler/BUILD.gn
-@@ -477,6 +477,13 @@ config("compiler") {
-       "-fstack-clash-protection",
-       "-mharden-sls=all",
-     ]
+@@ -512,6 +512,13 @@
+       cflags += [ "-funwind-tables" ]
+       rustflags += [ "-Cforce-unwind-tables=yes" ]
+     }
 +
 +    if (is_clang && !is_debug && !using_sanitizer && use_sysroot) {
 +      cflags += [
@@ -12,5 +12,5 @@
 +      ]
 +    }
    }
- 
-   # Non-Apple Posix and Fuchsia compiler flags setup.
+
+   # Apple compiler flags setup.

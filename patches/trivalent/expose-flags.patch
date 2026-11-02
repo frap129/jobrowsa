@@ -16,7 +16,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 @@ -511,6 +511,28 @@ const FeatureEntry::Choice kEnableBenchmarkingChoices[] = {
       variations::switches::kEnableFieldTrialTestingConfig},
  };
- 
+
 +const FeatureEntry::FeatureParam kJITMitigation_EnableDrumbrakeCompat[] = {
 +                    {"enable_drumbrake_compat", "true"}};
 +const FeatureEntry::FeatureParam kJITMitigation_DisableOptimizersDefault[] = {
@@ -126,4 +126,4 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
  #include "chrome/browser/existing_switch_flag_entries.h"
  // Include generated flags for flag unexpiry; see //docs/flag_expiry.md and
  // //tools/flags/generate_unexpire_flags.py.
-
+ #include "build/chromeos_buildflags.h"

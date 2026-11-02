@@ -1,13 +1,3 @@
---- a/third_party/blink/renderer/core/css/build.gni
-+++ b/third_party/blink/renderer/core/css/build.gni
-@@ -928,7 +928,6 @@
-   "fixed_size_cache_test.cc",
-   "font_display_auto_lcp_align_test.cc",
-   "font_face_cache_test.cc",
--  "font_face_set_test.cc",
-   "font_size_functions_test.cc",
-   "font_update_invalidation_test.cc",
-   "force_dark_test.cc",
 --- a/third_party/blink/renderer/core/css/css_font_selector.cc
 +++ b/third_party/blink/renderer/core/css/css_font_selector.cc
 @@ -248,21 +248,23 @@
@@ -17,7 +7,7 @@
 -  if (settings_family_name.empty()) {
 -    return nullptr;
 -  }
- 
+
 -  // System/generic resolution goes through the cohort after document
 -  // @font-face lookup; an unresolvable named family fails open.
 -  if (auto resolver = helium_noise::GetFontCohortResolver(GetExecutionContext())) {
@@ -36,7 +26,7 @@
        return nullptr;
      }
    }
- 
+
 +  if (settings_family_name.empty()) {
 +    return nullptr;
 +  }
@@ -67,74 +57,10 @@
    }
    return FontCache::Get().IsPlatformFamilyMatchAvailable(font_description,
                                                           family);
---- a/third_party/blink/renderer/core/css/font_face_set_test.cc
-+++ /dev/null
-@@ -1,61 +0,0 @@
--// Copyright 2026 The Helium Authors
--// You can use, redistribute, and/or modify this source code under
--// the terms of the GPL-3.0 license that can be found in the LICENSE file.
--// -----------------------------------------------------------------------
--// Copyright 2026 The Chromium Authors
--// Use of this source code is governed by a BSD-style license that can be
--// found in the LICENSE file.
--
--#include "third_party/blink/renderer/core/css/font_face_set_document.h"
--
--#include <memory>
--
--#include "base/functional/bind.h"
--#include "testing/gtest/include/gtest/gtest.h"
--#include "third_party/blink/public/common/helium_noise/noise_token.h"
--#include "third_party/blink/renderer/core/css/css_font_selector.h"
--#include "third_party/blink/renderer/core/css/style_engine.h"
--#include "third_party/blink/renderer/core/dom/document.h"
--#include "third_party/blink/renderer/core/frame/local_frame_view.h"
--#include "third_party/blink/renderer/core/helium_noise/font_cohort.h"
--#include "third_party/blink/renderer/core/testing/page_test_base.h"
--#include "third_party/blink/renderer/platform/fonts/font_description.h"
--#include "ui/gfx/geometry/size.h"
--
--namespace blink {
--
--namespace {
--
--class FontFaceSetTest : public PageTestBase {
-- protected:
--  void SetUp() override { PageTestBase::SetUp(gfx::Size()); }
--
--  void SetHighEntropyToken() {
--    GetPage().SetHeliumNoiseTokens(
--        {{HeliumNoiseFeature::kHighEntropy, HeliumNoiseToken(17)}});
--  }
--};
--
--}  // namespace
--
--TEST_F(FontFaceSetTest, NonCohortLocalSourceIsUnavailable) {
--  helium_noise::ScopedFontCohortAvailabilityForTesting scoped_availability(
--      base::BindRepeating([]() -> Vector<uint8_t> { return {0, 1, 2}; }));
--  SetHighEntropyToken();
--
--  FontSelector* font_selector =
--      GetDocument().GetStyleEngine().GetFontSelector();
--  ASSERT_TRUE(font_selector);
--  const FontDescription description;
--  // The platform-family-availability query FontFaceSet::check/load uses must
--  // consult the same cohort: unapproved names read as unavailable even if
--  // the host installed them.
--  EXPECT_FALSE(font_selector->IsPlatformFamilyMatchAvailable(
--      description, FontFamily(AtomicString("Fingerprint Test Font"),
--                           FontFamily::Type::kFamilyName)));
--  // An approved alias of an installed identity stays available.
--  EXPECT_TRUE(font_selector->IsPlatformFamilyMatchAvailable(
--      description, FontFamily(AtomicString("Arial"), FontFamily::Type::kFamilyName)));
--}
--
--}  // namespace blink
 --- a/third_party/blink/renderer/core/css/local_font_face_source.cc
 +++ b/third_party/blink/renderer/core/css/local_font_face_source.cc
 @@ -43,13 +43,11 @@
- 
+
  bool LocalFontFaceSource::IsLocalFontAvailable(
      const FontDescription& font_description) const {
 -  // A cohort resolver gates every local() availability answer; without a
@@ -187,7 +113,7 @@
 -  if (settings_family_name.empty()) {
 -    return nullptr;
 -  }
- 
+
 -  // The worker owns its execution-context profile, so OffscreenCanvas
 -  // inherits the worker token map through its own context.
 -  if (auto resolver = helium_noise::GetFontCohortResolver(GetExecutionContext())) {
@@ -204,29 +130,20 @@
        return nullptr;
      }
    }
- 
+
 +  if (settings_family_name.empty()) {
 +    return nullptr;
 +  }
 +
    return FontCache::Get().GetFontData(font_description, settings_family_name);
  }
- 
---- a/third_party/blink/renderer/core/helium_noise/build.gni
-+++ b/third_party/blink/renderer/core/helium_noise/build.gni
-@@ -26,6 +26,5 @@
-   "canvas_noising_helper_test.cc",
-   "webgl_capability_policy_test.cc",
-   "text_policy_test.cc",
--  "font_cohort_test.cc",
-   "geometry_policy_test.cc",
- ]
+
 --- a/third_party/blink/renderer/core/helium_noise/font_cohort.cc
 +++ b/third_party/blink/renderer/core/helium_noise/font_cohort.cc
 @@ -8,251 +8,183 @@
- 
+
  #include "third_party/blink/renderer/core/helium_noise/font_cohort.h"
- 
+
 -#include <cstring>
 -
  #include "base/no_destructor.h"
@@ -236,12 +153,12 @@
 -#include "third_party/blink/renderer/core/helium_noise/helium_noise_hash.h"
 -#include "third_party/blink/renderer/core/helium_noise/helium_noise_profile.h"
 +#include "third_party/blink/public/common/helium_noise/windows_identity.h"
- 
+
  namespace blink {
  namespace helium_noise {
- 
+
  namespace {
- 
+
 -// Fixed approved table. Row order and aliases are part of the policy
 -// contract; aliases never add a row.
 -constexpr FontIdentity kApprovedFontIdentities[] = {
@@ -310,7 +227,7 @@
 +    {"Webdings", {"", ""}, FontGenericClass::kSymbol},
 +    {"Wingdings", {"", ""}, FontGenericClass::kSymbol},
  };
- 
+
 -// Process-local availability probe. Null by default; the platform adapter
 -// (Linux only, Task 6) installs a real probe at startup. The test seam swaps
 -// it within a scoped guard.
@@ -373,7 +290,7 @@
 -  return true;
 +  return nullptr;
  }
- 
+
 -// Deterministic rotation among candidates: a fresh hash per choice keeps
 -// selections independent per class and per stage.
 -size_t HashChoice(uint64_t profile_hash, uint64_t stage_tag, size_t count) {
@@ -425,9 +342,9 @@
 +size_t ClassIndex(FontGenericClass generic_class) {
 +  return static_cast<size_t>(generic_class);
  }
- 
+
  }  // namespace
- 
+
  base::span<const FontIdentity> ApprovedFontIdentities() {
 -  return base::span(kApprovedFontIdentities);
 -}
@@ -448,7 +365,7 @@
 -  return selected;
 +  return base::span(kWindowsFontIdentities);
  }
- 
+
  std::unique_ptr<FontCohortResolver> FontCohortResolver::Create(
 -    uint64_t profile_hash,
 -    base::span<const uint8_t> available) {
@@ -463,7 +380,7 @@
 +  return std::unique_ptr<FontCohortResolver>(
 +      new FontCohortResolver(std::move(platform_data)));
  }
- 
+
 +FontCohortResolver::FontCohortResolver(FontCohortPlatformData platform_data)
 +    : platform_data_(std::move(platform_data)) {}
 +
@@ -495,7 +412,7 @@
 -  return false;
 +  return ResolveGeneric(identity->generic_class);
  }
- 
+
 -AtomicString FontCohortResolver::Resolve(FontGenericClass generic_class,
 -                                         const AtomicString& requested) const {
 -  if (Allows(requested)) {
@@ -523,7 +440,7 @@
 -  AvailabilityProbe() = std::move(probe);
 +  return platform_data_.class_representatives[index];
  }
- 
+
 -ScopedFontCohortAvailabilityForTesting::
 -    ~ScopedFontCohortAvailabilityForTesting() {
 -  AvailabilityProbe() = std::move(previous_probe_);
@@ -573,7 +490,7 @@
 +  settings_family_name = resolved;
 +  return true;
  }
- 
+
  FontGenericClass ToFontGenericClass(
      FontDescription::GenericFamilyType generic_family) {
    switch (generic_family) {
@@ -596,7 +513,7 @@
        return FontGenericClass::kSans;
    }
  }
- 
+
  }  // namespace helium_noise
 -}  // namespace blink
 \ No newline at end of file
@@ -605,12 +522,12 @@
 +++ b/third_party/blink/renderer/core/helium_noise/font_cohort.h
 @@ -10,92 +10,105 @@
  #define THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_FONT_COHORT_H_
- 
+
  #include <array>
 -#include <cstdint>
 +#include <cstddef>
  #include <memory>
- 
+
  #include "base/containers/span.h"
 -#include "base/functional/callback.h"
  #include "third_party/blink/renderer/core/core_export.h"
@@ -619,14 +536,14 @@
 +#include "third_party/blink/renderer/platform/wtf/text/atomic_string.h"
  #include "third_party/blink/renderer/platform/wtf/text/wtf_string.h"
  #include "third_party/blink/renderer/platform/wtf/vector.h"
- 
+
  namespace blink {
 -
 -class ExecutionContext;
 -class FontDescription;
 -
  namespace helium_noise {
- 
+
 -enum class FontGenericClass { kSans, kSerif, kMonospace };
 -
 -// One approved font identity: a primary family name plus up to two
@@ -648,14 +565,14 @@
    std::array<const char*, 2> aliases;
    FontGenericClass generic_class;
  };
- 
+
 -// The fixed approved table: 9 identities covering 15 names total.
 +// The Windows 11 default font set at the family granularity the platform
 +// exposes, including the base-installed Japanese MS Gothic faces but no
 +// supplemental locale-specific families. The identity reports the whole set
 +// as installed to every origin and worker; there is no per-origin selection.
  CORE_EXPORT base::span<const FontIdentity> ApprovedFontIdentities();
- 
+
 -// Selects the cohort of installed font identities visible for this profile.
 -// |available| must be a sorted list of unique indices into
 -// ApprovedFontIdentities(); anything else fails open to an empty selection.
@@ -671,7 +588,7 @@
 +  Vector<String> installed_identities;
 +  Vector<AtomicString> class_representatives;
 +};
- 
+
 -// Resolves family names against one selected cohort.
 +// Resolves family names against the fabricated Windows identity.
  class CORE_EXPORT FontCohortResolver {
@@ -681,12 +598,12 @@
 -      uint64_t profile_hash,
 -      base::span<const uint8_t> available);
 +      FontCohortPlatformData platform_data);
- 
+
 -  // ASCII case-insensitive match against the selected identities.
 +  // True when |name| is a fabricated identity name (primary or alias), ASCII
 +  // case-insensitive. The full set is visible to every origin and worker.
    bool Allows(const String& name) const;
- 
+
 -  // Returns |requested| when allowed, otherwise the representative primary
 -  // name of the hash-selected available identity of |generic_class|.
 -  // An empty result signals the caller to fail open.
@@ -702,7 +619,7 @@
 +  // Rendering resolution for a generic family: its class representative.
 +  // Empty when none is available (fail open).
 +  AtomicString ResolveGeneric(FontGenericClass generic_class) const;
- 
+
 -  FontCohortResolver() = default;
 -
 -  Vector<uint8_t> selected_;
@@ -717,14 +634,14 @@
 -  explicit ScopedFontCohortAvailabilityForTesting(Probe probe);
 -  ~ScopedFontCohortAvailabilityForTesting();
 +  const FontCohortPlatformData& PlatformData() const { return platform_data_; }
- 
+
   private:
 -  Probe previous_probe_;
 +  explicit FontCohortResolver(FontCohortPlatformData platform_data);
 +
 +  FontCohortPlatformData platform_data_;
  };
- 
+
 -// One shared seam for every local/system exposure path: master gate ->
 -// font gate -> profile probe -> cohort selection. Returns nullptr whenever
 -// any gate, the profile, or the validated availability fails so callers
@@ -757,161 +674,10 @@
 +// representative, and monospace through the monospace representative.
 +CORE_EXPORT FontGenericClass ToFontGenericClass(
 +    FontDescription::GenericFamilyType generic_family);
- 
+
  }  // namespace helium_noise
  }  // namespace blink
- 
+
 -#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_FONT_COHORT_H_
 \ No newline at end of file
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_FONT_COHORT_H_
---- a/third_party/blink/renderer/core/helium_noise/font_cohort_test.cc
-+++ /dev/null
-@@ -1,92 +0,0 @@
--// Copyright 2026 The Helium Authors
--// You can use, redistribute, and/or modify this source code under
--// the terms of the GPL-3.0 license that can be found in the LICENSE file.
--// -----------------------------------------------------------------------
--// Copyright 2026 The Chromium Authors
--// Use of this source code is governed by a BSD-style license that can be
--// found in the LICENSE file.
--
--#include "third_party/blink/renderer/core/helium_noise/font_cohort.h"
--
--#include <array>
--
--#include "testing/gmock/include/gmock/gmock.h"
--#include "testing/gtest/include/gtest/gtest.h"
--#include "third_party/blink/renderer/core/page/page.h"
--#include "third_party/blink/renderer/core/testing/page_test_base.h"
--#include "ui/gfx/geometry/size.h"
--
--namespace blink {
--namespace helium_noise {
--namespace {
--
--bool ContainsClass(const Vector<uint8_t>& selected,
--                   FontGenericClass generic_class) {
--  for (const uint8_t index : selected) {
--    if (ApprovedFontIdentities()[index].generic_class == generic_class) {
--      return true;
--    }
--  }
--  return false;
--}
--
--}  // namespace
--
--TEST(FontCohortTest, TableIsFixedAndWithinCaps) {
--  const auto table = ApprovedFontIdentities();
--  EXPECT_EQ(9u, table.size());
--  size_t names = 0;
--  for (const FontIdentity& identity : table) {
--    names += 1;
--    names += identity.aliases[0][0] != '\0';
--    names += identity.aliases[1][0] != '\0';
--  }
--  EXPECT_EQ(15u, names);
--  EXPECT_LE(names, 16u);
--}
--
--TEST(FontCohortTest, SelectionIsBoundedInstalledAndClassCovering) {
--  const std::array<uint8_t, 9> available{0, 1, 2, 3, 4, 5, 6, 7, 8};
--  const Vector<uint8_t> selected = SelectFontCohort(17, available);
--  EXPECT_LE(selected.size(), 8u);
--  for (const uint8_t index : selected) {
--    EXPECT_THAT(available, testing::Contains(index));
--  }
--  EXPECT_TRUE(ContainsClass(selected, FontGenericClass::kSans));
--  EXPECT_TRUE(ContainsClass(selected, FontGenericClass::kSerif));
--  EXPECT_TRUE(ContainsClass(selected, FontGenericClass::kMonospace));
--}
--
--TEST(FontCohortTest, InvalidOrEmptyAvailabilityFailsOpen) {
--  EXPECT_TRUE(SelectFontCohort(17, {}).empty());
--  const std::array<uint8_t, 2> duplicate{1, 1};
--  EXPECT_TRUE(SelectFontCohort(17, duplicate).empty());
--  const std::array<uint8_t, 1> out_of_range{9};
--  EXPECT_TRUE(SelectFontCohort(17, out_of_range).empty());
--}
--
--TEST(FontCohortTest, ResolverCreationAndResolution) {
--  const std::array<uint8_t, 3> available{0, 1, 2};
--  const auto resolver = FontCohortResolver::Create(17, available);
--  ASSERT_NE(resolver, nullptr);
--  // Alias of row 0 must be allowed; unknown families are not.
--  EXPECT_TRUE(resolver->Allows("Arial"));
--  EXPECT_TRUE(resolver->Allows("arial"));
--  EXPECT_TRUE(resolver->Allows("LibERATion sans"));
--  EXPECT_FALSE(resolver->Allows("Fingerprint Test Font"));
--  EXPECT_EQ(AtomicString("Arial"), resolver->Resolve(
--                                       FontGenericClass::kSans,
--                                       AtomicString("Arial")));
--  EXPECT_FALSE(
--      resolver
--          ->Resolve(FontGenericClass::kSans, AtomicString("Fingerprint Test Font"))
--          .empty());
--}
--
--TEST(FontCohortTest, EmptySelectionRejectsCreate) {
--  const auto resolver = FontCohortResolver::Create(17, {});
--  EXPECT_EQ(resolver, nullptr);
--}
--
--}  // namespace helium_noise
--}  // namespace blink
-\ No newline at end of file
---- a/third_party/blink/renderer/core/html/canvas/canvas_font_cache_test.cc
-+++ b/third_party/blink/renderer/core/html/canvas/canvas_font_cache_test.cc
-@@ -5,14 +5,6 @@
- #include "third_party/blink/renderer/core/html/canvas/canvas_font_cache.h"
- 
- #include <memory>
--
--#include "base/functional/bind.h"
--#include "third_party/blink/public/common/helium_noise/noise_token.h"
--#include "third_party/blink/renderer/core/css/css_font_selector.h"
--#include "third_party/blink/renderer/core/css/style_engine.h"
--#include "third_party/blink/renderer/core/helium_noise/font_cohort.h"
--#include "third_party/blink/renderer/core/helium_noise/helium_noise_profile.h"
--#include "third_party/blink/renderer/platform/fonts/simple_font_data.h"
- #include "testing/gmock/include/gmock/gmock.h"
- #include "testing/gtest/include/gtest/gtest.h"
- #include "third_party/blink/renderer/core/dom/document.h"
-@@ -63,37 +55,6 @@
-   Context2D();  // Calling this for the checks
- }
- 
--TEST_F(CanvasFontCacheTest, SystemFamilyUsesSelectedRepresentative) {
--  // Install only the three Liberation identities as "installed" fonts.
--  helium_noise::ScopedFontCohortAvailabilityForTesting scoped_availability(
--      base::BindRepeating([]() -> Vector<uint8_t> { return {0, 1, 2}; }));
--  GetPage().SetHeliumNoiseTokens(
--      {{HeliumNoiseFeature::kHighEntropy, HeliumNoiseToken(17)}});
--  // The cohort gate opens for this document, so canvas font resolution goes
--  // through the document selector's cohort resolver: an unapproved name is
--  // not allowed, and the sans representative is the single available sans
--  // identity (Liberation Sans), independent of row order and host fonts.
--  auto resolver = helium_noise::GetFontCohortResolver(
--      GetDocument().GetExecutionContext());
--  ASSERT_TRUE(resolver);
--  EXPECT_FALSE(resolver->Allows("Fingerprint Test Font"));
--  EXPECT_EQ(AtomicString("Liberation Sans"),
--            resolver->Resolve(helium_noise::ToFontGenericClass(
--                                  FontDescription::kSansSerifFamily),
--                              AtomicString("Fingerprint Test Font")));
--  // The availability query CanvasFontCache-backed font resolution consults
--  // must reject the unapproved name through the same resolver.
--  CSSFontSelector* font_selector =
--      GetDocument().GetStyleEngine().GetFontSelector();
--  ASSERT_TRUE(font_selector);
--  const FontDescription description;
--  EXPECT_FALSE(font_selector->IsPlatformFamilyMatchAvailable(
--      description, FontFamily(AtomicString("Fingerprint Test Font"),
--                           FontFamily::Type::kFamilyName)));
--  EXPECT_TRUE(font_selector->IsPlatformFamilyMatchAvailable(
--      description, FontFamily(AtomicString("Arial"), FontFamily::Type::kFamilyName)));
--}
--
- TEST_F(CanvasFontCacheTest, CacheHardLimit) {
-   for (unsigned i = 0; i < Cache()->HardMaxFonts() + 1; ++i) {
-     String font_string;

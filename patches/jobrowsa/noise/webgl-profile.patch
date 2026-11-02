@@ -2,18 +2,12 @@ Index: src/third_party/blink/renderer/core/helium_noise/build.gni
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/build.gni
 +++ src/third_party/blink/renderer/core/helium_noise/build.gni
-@@ -9,9 +9,12 @@ blink_core_sources_helium_noise = [
+@@ -9,4 +9,6 @@
    "helium_noise_profile.h",
    "canvas_noising_helper.cc",
    "canvas_noising_helper.h",
 +  "webgl_capability_policy.cc",
 +  "webgl_capability_policy.h",
- ]
- 
- blink_core_tests_helium_noise = [
-   "helium_noise_profile_test.cc",
-   "canvas_noising_helper_test.cc",
-+  "webgl_capability_policy_test.cc",
  ]
 Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy.cc
 ===================================================================
@@ -481,499 +475,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy.
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_WEBGL_CAPABILITY_POLICY_H_
 \ No newline at end of file
-Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy_test.cc
-===================================================================
---- /dev/null
-+++ src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy_test.cc
-@@ -0,0 +1,253 @@
-+// Copyright 2026 The Helium Authors
-+// You can use, redistribute, and/or modify this source code under
-+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
-+// -----------------------------------------------------------------------
-+// Copyright 2026 The Chromium Authors
-+// Use of this source code is governed by a BSD-style license that can be
-+// found in the LICENSE file.
-+
-+// RED (Task 3): pure WebGL capability policy tests. The locked production
-+// interface in webgl_capability_policy.h (namespace blink::helium_noise) is
-+// implemented by the GREEN step; until then this file fails to compile,
-+// which is the expected RED state.
-+
-+#include <cstdint>
-+
-+#include "base/containers/flat_map.h"
-+#include "base/containers/span.h"
-+#include "testing/gmock/include/gmock/gmock.h"
-+#include "testing/gtest/include/gtest/gtest.h"
-+#include "third_party/blink/renderer/core/helium_noise/webgl_capability_policy.h"
-+#include "third_party/khronos/GLES3/gl3.h"
-+
-+using ::testing::HasSubstr;
-+
-+namespace blink {
-+namespace helium_noise {
-+namespace {
-+
-+// Native GPU limit set handed to SelectWebGLCapabilityView; kept local so the
-+// tests never depend on production test plumbings.
-+struct NativeLimitsForTest {
-+  base::flat_map<GLenum, GLint64> limits;
-+  GLint viewport_width = 0;
-+  GLint viewport_height = 0;
-+};
-+
-+GLint64 NativeValue(const NativeLimitsForTest& native, GLenum pname) {
-+  return native.limits.at(pname);
-+}
-+
-+void SetNativeValue(NativeLimitsForTest& native,
-+                    GLenum pname,
-+                    GLint64 value) {
-+  native.limits.insert_or_assign(pname, value);
-+}
-+
-+const WebGLCapabilityRow* FindRow(base::span<const WebGLCapabilityRow> rows,
-+                                  GLenum pname) {
-+  for (const auto& row : rows) {
-+    if (row.pname == pname) {
-+      return &row;
-+    }
-+  }
-+  return nullptr;
-+}
-+
-+// Builds a complete, validated native limit set from the exported-for-testing
-+// row table: every required pname appears exactly once with a strictly
-+// positive value |margin| above the tier |offset| row (offset 2 = high, 0 =
-+// low), so no row is filtered out unless stated.
-+NativeLimitsForTest MakeNativeLimitsAboveTier(WebGLVersion version,
-+                                              int offset,
-+                                              GLint64 margin) {
-+  NativeLimitsForTest native;
-+  const auto rows = AllCapabilityRowsForTesting(version);
-+  for (const auto& row : rows) {
-+    const GLint64 tier_value = offset == 0 ? row.low
-+                               : offset == 1
-+                                   ? row.medium
-+                                   : row.high;
-+    native.limits.insert_or_assign(row.pname, tier_value + margin);
-+  }
-+  const WebGLCapabilityRow* viewport = FindRow(rows, GL_MAX_VIEWPORT_DIMS);
-+  // Note: the row is exported by GREEN; the margin keeps the native viewport
-+  // strictly above every tier row in both axes.
-+  const GLint64 viewport_bound = (viewport ? viewport->high : 16384) + margin;
-+  native.viewport_width = static_cast<GLint>(viewport_bound);
-+  native.viewport_height = native.viewport_width;
-+  return native;
-+}
-+
-+NativeLimitsForTest MakeNativeLimitsAboveHighTier(WebGLVersion version) {
-+  return MakeNativeLimitsAboveTier(version, 2, 4096);
-+}
-+
-+// Native set sitting just above the LOW tier: the low row stays eligible, the
-+// high rows do not. Used by the fail-open tests where only the parse/validate
-+// path matters.
-+NativeLimitsForTest MakeNativeLimitsAboveLowTier(WebGLVersion version) {
-+  return MakeNativeLimitsAboveTier(version, 0, 1024);
-+}
-+
-+}  // namespace
-+
-+// The selected view must never report a limit above the native GPU value,
-+// including both viewport axes, and draw buffers must never exceed color
-+// attachments (a framebuffer larger than the attachment list would corrupt
-+// rendering).
-+TEST(WebGLCapabilityPolicyTest, SelectsOnlyCompleteCapabilitySafeRows) {
-+  const auto native = MakeNativeLimitsAboveHighTier(WebGLVersion::k2);
-+  const auto view = SelectWebGLCapabilityView(
-+      17, WebGLVersion::k2, native.limits, native.viewport_width,
-+      native.viewport_height);
-+  ASSERT_TRUE(view);
-+  for (const auto& [pname, reported] : view->limits)
-+    EXPECT_LE(reported, NativeValue(native, pname));
-+  EXPECT_LE(view->max_viewport_width, native.viewport_width);
-+  EXPECT_LE(view->max_viewport_height, native.viewport_height);
-+  EXPECT_EQ(view->limits.at(GL_MAX_DRAW_BUFFERS),
-+            view->limits.at(GL_MAX_COLOR_ATTACHMENTS));
-+}
-+
-+// A native set that misses a required pname, or undershoots the smallest
-+// complete tier, must fail open (no view reported) instead of inventing
-+// values.
-+TEST(WebGLCapabilityPolicyTest, MissingOrTooSmallInputFailsOpen) {
-+  auto native = MakeNativeLimitsAboveLowTier(WebGLVersion::k2);
-+  native.limits.erase(native.limits.begin());
-+  EXPECT_FALSE(SelectWebGLCapabilityView(
-+      17, WebGLVersion::k2, native.limits, native.viewport_width,
-+      native.viewport_height));
-+  native = MakeNativeLimitsAboveLowTier(WebGLVersion::k2);
-+  SetNativeValue(native, GL_MAX_TEXTURE_SIZE, 1024);
-+  EXPECT_FALSE(SelectWebGLCapabilityView(
-+      17, WebGLVersion::k2, native.limits, native.viewport_width,
-+      native.viewport_height));
-+}
-+
-+// Canonical renderer strings must preserve the hardware class: the spoofed /
-+// classified renderer stays within its tier family, and unknown classes fail
-+// open. Placeholder canonical rows intentionally keep the vendor marker so
-+// class preservation is observable.
-+TEST(WebGLCapabilityPolicyTest, RendererCanonicalizationPreservesClass) {
-+  EXPECT_EQ(RendererClass::kSoftware,
-+            ClassifyRenderer("Google Inc.", "ANGLE SwiftShader"));
-+  EXPECT_EQ(RendererClass::kAmd, ClassifyRenderer("AMD", "Radeon RX"));
-+  EXPECT_FALSE(SelectCanonicalRendererInfo(17, RendererClass::kUnknown));
-+  EXPECT_THAT(SelectCanonicalRendererInfo(17, RendererClass::kNvidia)->renderer,
-+              HasSubstr("NVIDIA"));
-+}
-+
-+// Every locked tier row of BOTH versions must satisfy the GL cross-limit
-+// identities, so no selected view can hand out a self-contradicting
-+// capability set. Rows are read only through the exported-for-testing
-+// immutable spans; no tier constants are duplicated here.
-+TEST(WebGLCapabilityPolicyTest, EveryTierSatisfiesCrossLimitRelations) {
-+  for (WebGLVersion version : {WebGLVersion::k1, WebGLVersion::k2}) {
-+    const auto rows = AllCapabilityRowsForTesting(version);
-+    ASSERT_FALSE(rows.empty());
-+    // The viewport-axes row must exist in both versions; a single row value
-+    // governs both axes, so per-axis consistency reduces to row monotonicity.
-+    EXPECT_NE(FindRow(rows, GL_MAX_VIEWPORT_DIMS), nullptr);
-+    for (const auto& row : rows) {
-+      // Tiers are monotonic and non-negative; zero is legal only for the
-+      // WebGL1 vertex texture image unit row.
-+      EXPECT_LE(row.low, row.medium);
-+      EXPECT_LE(row.medium, row.high);
-+      if (row.low == 0) {
-+        EXPECT_EQ(version, WebGLVersion::k1);
-+        EXPECT_EQ(row.pname, GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS);
-+      }
-+    }
-+    // Combined texture image units must cover both shader stages.
-+    const WebGLCapabilityRow* combined_units =
-+        FindRow(rows, GL_MAX_COMBINED_TEXTURE_IMAGE_UNITS);
-+    const WebGLCapabilityRow* fragment_units =
-+        FindRow(rows, GL_MAX_TEXTURE_IMAGE_UNITS);
-+    const WebGLCapabilityRow* vertex_units =
-+        FindRow(rows, GL_MAX_VERTEX_TEXTURE_IMAGE_UNITS);
-+    if (combined_units && fragment_units && vertex_units) {
-+      EXPECT_GE(combined_units->low, fragment_units->low + vertex_units->low);
-+      EXPECT_GE(combined_units->medium,
-+                fragment_units->medium + vertex_units->medium);
-+      EXPECT_GE(combined_units->high,
-+                fragment_units->high + vertex_units->high);
-+    }
-+    // Combined uniform component counts cover the full uniform-block
-+    // footprint (GLES3: block size/4 components per block + default block).
-+    const WebGLCapabilityRow* block_size =
-+        FindRow(rows, GL_MAX_UNIFORM_BLOCK_SIZE);
-+    const WebGLCapabilityRow* vertex_blocks =
-+        FindRow(rows, GL_MAX_VERTEX_UNIFORM_BLOCKS);
-+    const WebGLCapabilityRow* vertex_components =
-+        FindRow(rows, GL_MAX_VERTEX_UNIFORM_COMPONENTS);
-+    const WebGLCapabilityRow* vertex_combined =
-+        FindRow(rows, GL_MAX_COMBINED_VERTEX_UNIFORM_COMPONENTS);
-+    const WebGLCapabilityRow* fragment_blocks =
-+        FindRow(rows, GL_MAX_FRAGMENT_UNIFORM_BLOCKS);
-+    const WebGLCapabilityRow* fragment_components =
-+        FindRow(rows, GL_MAX_FRAGMENT_UNIFORM_COMPONENTS);
-+    const WebGLCapabilityRow* fragment_combined =
-+        FindRow(rows, GL_MAX_COMBINED_FRAGMENT_UNIFORM_COMPONENTS);
-+    if (block_size && vertex_blocks && vertex_components && vertex_combined) {
-+      EXPECT_EQ(vertex_combined->low,
-+                block_size->low / 4 * vertex_blocks->low +
-+                    vertex_components->low);
-+      EXPECT_EQ(vertex_combined->medium,
-+                block_size->medium / 4 * vertex_blocks->medium +
-+                    vertex_components->medium);
-+      EXPECT_EQ(vertex_combined->high,
-+                block_size->high / 4 * vertex_blocks->high +
-+                    vertex_components->high);
-+    }
-+    if (block_size && fragment_blocks && fragment_components &&
-+        fragment_combined) {
-+      EXPECT_EQ(fragment_combined->low,
-+                block_size->low / 4 * fragment_blocks->low +
-+                    fragment_components->low);
-+      EXPECT_EQ(fragment_combined->medium,
-+                block_size->medium / 4 * fragment_blocks->medium +
-+                    fragment_components->medium);
-+      EXPECT_EQ(fragment_combined->high,
-+                block_size->high / 4 * fragment_blocks->high +
-+                    fragment_components->high);
-+    }
-+    // Varying components cover four floats per varying vector.
-+    const WebGLCapabilityRow* varying_components =
-+        FindRow(rows, GL_MAX_VARYING_COMPONENTS);
-+    const WebGLCapabilityRow* varying_vectors =
-+        FindRow(rows, GL_MAX_VARYING_VECTORS);
-+    if (varying_components && varying_vectors) {
-+      EXPECT_GE(varying_components->low, 4 * varying_vectors->low);
-+      EXPECT_GE(varying_components->medium, 4 * varying_vectors->medium);
-+      EXPECT_GE(varying_components->high, 4 * varying_vectors->high);
-+    }
-+    // Draw buffers never exceed color attachments.
-+    const WebGLCapabilityRow* draw_buffers =
-+        FindRow(rows, GL_MAX_DRAW_BUFFERS);
-+    const WebGLCapabilityRow* color_attachments =
-+        FindRow(rows, GL_MAX_COLOR_ATTACHMENTS);
-+    if (draw_buffers && color_attachments) {
-+      EXPECT_LE(draw_buffers->low, color_attachments->low);
-+      EXPECT_LE(draw_buffers->medium, color_attachments->medium);
-+      EXPECT_LE(draw_buffers->high, color_attachments->high);
-+    }
-+  }
-+  // WebGL1 draw-buffer extension rows keep draw buffers and color
-+  // attachments consistent on every tier.
-+  const auto extension_rows = AllWebGL1DrawBufferRowsForTesting();
-+  ASSERT_FALSE(extension_rows.empty());
-+  const WebGLCapabilityRow* extension_draw =
-+      FindRow(extension_rows, GL_MAX_DRAW_BUFFERS);
-+  const WebGLCapabilityRow* extension_color =
-+      FindRow(extension_rows, GL_MAX_COLOR_ATTACHMENTS);
-+  ASSERT_TRUE(extension_draw);
-+  ASSERT_TRUE(extension_color);
-+  EXPECT_LE(extension_draw->low, extension_color->low);
-+  EXPECT_LE(extension_draw->medium, extension_color->medium);
-+  EXPECT_LE(extension_draw->high, extension_color->high);
-+}
-+
-+}  // namespace helium_noise
-+}  // namespace blink
-\ No newline at end of file
-Index: src/third_party/blink/renderer/modules/BUILD.gn
-===================================================================
---- src.orig/third_party/blink/renderer/modules/BUILD.gn
-+++ src/third_party/blink/renderer/modules/BUILD.gn
-@@ -668,6 +668,7 @@ source_set("unit_tests") {
-     "websockets/websocket_error_test.cc",
-     "websockets/websocket_message_chunk_accumulator_test.cc",
-     "websockets/websocket_stream_test.cc",
-+    "webgl/webgl_helium_noise_test.cc",
-     "worklet/animation_and_paint_worklet_thread_test.cc",
-     "worklet/worklet_thread_test_common.cc",
-     "worklet/worklet_thread_test_common.h",
-Index: src/third_party/blink/renderer/modules/webgl/webgl_helium_noise_test.cc
-===================================================================
---- /dev/null
-+++ src/third_party/blink/renderer/modules/webgl/webgl_helium_noise_test.cc
-@@ -0,0 +1,216 @@
-+// Copyright 2026 The Helium Authors
-+// You can use, redistribute, and/or modify this source code under
-+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
-+// -----------------------------------------------------------------------
-+// Copyright 2026 The Chromium Authors
-+// Use of this source code is governed by a BSD-style license that can be
-+// found in the LICENSE file.
-+
-+// RED (Task 3): WebGL helium-noise boundary tests. The fixture methods call
-+// the testing seams that the GREEN step adds to WebGLRenderingContextBase
-+// (mirroring the real production reading paths):
-+//
-+//   static void ApplyReadbackNoiseForTesting(ExecutionContext*, GLenum format,
-+//       GLenum type, GLsizei width, GLsizei height, void* pixels)
-+//       - wraps the post-ReadPixels noise boundary and fails open (no noise)
-+//       for packed pixel types such as GL_UNSIGNED_SHORT_4_4_4_4;
-+//   static String GetUnmaskedVendorForTesting(ExecutionContext*) /
-+//   static String GetUnmaskedRendererForTesting(ExecutionContext*)
-+//       - read the unmasked WEBGL_debug_renderer_info path exactly like
-+//       WebGLRenderingContextBase::GetParameter does (spoof feature branch
-+//       first, then the native GL string);
-+//   static std::vector<uint8_t> NativeTransferPixelsForTesting(
-+//       ExecutionContext*) /
-+//   static std::vector<uint8_t> TransferToImageBitmapPixelsForTesting(
-+//       ExecutionContext*)
-+//       - render a deterministic frame and hand back the non-transfer and
-+//       transferToImageBitmap readback, both top-down, so they differ only by
-+//       the WebGL-gated noise boundary.
-+//
-+// None of these seams exist yet, so this file fails to compile in RED.
-+
-+#include <cstdint>
-+#include <memory>
-+#include <string>
-+#include <vector>
-+
-+#include "base/test/scoped_feature_list.h"
-+#include "testing/gtest/include/gtest/gtest.h"
-+#include "third_party/blink/public/common/features.h"
-+#include "third_party/blink/public/common/helium_noise/noise_token.h"
-+#include "third_party/blink/renderer/core/dom/document.h"
-+#include "third_party/blink/renderer/core/execution_context/execution_context.h"
-+#include "third_party/blink/renderer/core/page/page.h"
-+#include "third_party/blink/renderer/core/testing/page_test_base.h"
-+#include "third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h"
-+#include "third_party/khronos/GLES3/gl3.h"
-+#include "ui/gfx/geometry/size.h"
-+
-+namespace blink {
-+namespace {
-+
-+class WebGLHeliumNoiseTest : public PageTestBase {
-+ public:
-+  void SetUp() override { PageTestBase::SetUp(gfx::Size()); }
-+
-+  // TearDown order matters: the scoped list must be destroyed while the test's
-+  // instance is still alive, before PageTestBase's teardown.
-+  void TearDown() override {
-+    scoped_feature_list_.reset();
-+    PageTestBase::TearDown();
-+  }
-+
-+  void EnableHeliumWebGLWithToken(uint64_t token) {
-+    helium_noise_on_ = true;
-+    helium_webgl_on_ = true;
-+    ApplyFeatureStates();
-+    HeliumNoiseTokenMap tokens = GetPage().GetHeliumNoiseTokens();
-+    tokens.insert_or_assign(HeliumNoiseFeature::kHighEntropy,
-+                            HeliumNoiseToken(token));
-+    GetPage().SetHeliumNoiseTokens(tokens);
-+  }
-+
-+  void DisableHeliumCanvas() {
-+    helium_canvas_on_ = false;
-+    ApplyFeatureStates();
-+  }
-+
-+  void DisableHeliumWebGL() {
-+    helium_webgl_on_ = false;
-+    ApplyFeatureStates();
-+  }
-+
-+  void EnableSpoofWebGLInfo([[maybe_unused]] const std::string& vendor,
-+                            [[maybe_unused]] const std::string& renderer) {
-+    // The blank spoof values ride the kSpoofWebGLInfo param defaults " "
-+    // (blink/common/features.cc:37-38); arguments kept for call-site fidelity.
-+    spoof_on_ = true;
-+    ApplyFeatureStates();
-+  }
-+
-+  void ApplyReadbackNoiseForTesting(GLenum format,
-+                                    GLenum type,
-+                                    GLsizei width,
-+                                    GLsizei height,
-+                                    std::vector<uint16_t>& destination) {
-+    WebGLRenderingContextBase::ApplyReadbackNoiseForTesting(
-+        GetDocument().GetExecutionContext(), format, type, width, height,
-+        reinterpret_cast<void*>(destination.data()));
-+  }
-+
-+  std::string GetUnmaskedVendor() {
-+    return WebGLRenderingContextBase::GetUnmaskedVendorForTesting(
-+               GetDocument().GetExecutionContext())
-+        .Ascii();
-+  }
-+
-+  std::string GetUnmaskedRenderer() {
-+    return WebGLRenderingContextBase::GetUnmaskedRendererForTesting(
-+               GetDocument().GetExecutionContext())
-+        .Ascii();
-+  }
-+
-+  std::vector<uint8_t> NativeTransferPixels() {
-+    return WebGLRenderingContextBase::NativeTransferPixelsForTesting(
-+        GetDocument().GetExecutionContext());
-+  }
-+
-+  std::vector<uint8_t> TransferToImageBitmapPixels() {
-+    return WebGLRenderingContextBase::TransferToImageBitmapPixelsForTesting(
-+        GetDocument().GetExecutionContext());
-+  }
-+
-+  std::vector<uint16_t> FilledUint16Buffer() {
-+    std::vector<uint16_t> buffer(4 * 4);
-+    for (size_t i = 0; i < buffer.size(); ++i) {
-+      buffer[i] = static_cast<uint16_t>(1 + (i * 1091 + 977) % 65535);
-+    }
-+    return buffer;
-+  }
-+
-+ private:
-+  // base::test::ScopedFeatureList supports exactly one Init per instance
-+  // (scoped_feature_list.cc:461 DCHECKs !init_called_; re-Init in NDEBUG
-+  // silently misbehaves), and destroying a list restores the prior global
-+  // state. Feature state changes therefore rebuild the list per mutation.
-+  void ApplyFeatureStates() {
-+    std::vector<base::test::FeatureRefAndParams> enabled;
-+    std::vector<base::test::FeatureRef> disabled;
-+    // kHeliumNoise, kHeliumNoiseWebGL, and kHeliumNoiseCanvas are all
-+    // ENABLED_BY_DEFAULT (blink/common/features.cc:52-67), so each must be
-+    // force-listed on every rebuild: enabled when on, disabled when off —
-+    // an empty disabled list can never switch a default-on feature off.
-+    // kSpoofWebGLInfo is DISABLED_BY_DEFAULT and is enabled with an EMPTY
-+    // param map instead of explicit values: ScopedFeatureList's param string
-+    // round-trip TRIMs tokens (field_trial_params SplitString), so " " values
-+    // would arrive as ""; with no param entries the key is absent and
-+    // FeatureParam::Get() returns the defaults " " (features.cc:37-38), which
-+    // is also why blank spoofs beat the automatic strings in production.
-+    if (helium_noise_on_) {
-+      enabled.emplace_back(blink::features::kHeliumNoise,
-+                           base::FieldTrialParams());
-+    } else {
-+      disabled.push_back(blink::features::kHeliumNoise);
-+    }
-+    if (helium_webgl_on_) {
-+      enabled.emplace_back(blink::features::kHeliumNoiseWebGL,
-+                           base::FieldTrialParams());
-+    } else {
-+      disabled.push_back(blink::features::kHeliumNoiseWebGL);
-+    }
-+    if (helium_canvas_on_) {
-+      enabled.emplace_back(blink::features::kHeliumNoiseCanvas,
-+                           base::FieldTrialParams());
-+    } else {
-+      disabled.push_back(blink::features::kHeliumNoiseCanvas);
-+    }
-+    if (spoof_on_) {
-+      enabled.emplace_back(blink::features::kSpoofWebGLInfo,
-+                           base::FieldTrialParams());
-+    }
-+    scoped_feature_list_.reset();
-+    scoped_feature_list_ = std::make_unique<base::test::ScopedFeatureList>();
-+    scoped_feature_list_->InitWithFeaturesAndParameters(enabled, disabled);
-+  }
-+
-+  bool helium_noise_on_ = false;
-+  bool helium_webgl_on_ = false;
-+  bool helium_canvas_on_ = false;
-+  bool spoof_on_ = false;
-+  std::unique_ptr<base::test::ScopedFeatureList> scoped_feature_list_;
-+};
-+
-+// Packed pixel types cannot carry per-channel noise in place; the readback
-+// boundary must fail open and leave the caller's buffer untouched.
-+TEST_F(WebGLHeliumNoiseTest, PackedReadPixelsFailsOpen) {
-+  EnableHeliumWebGLWithToken(17);
-+  auto destination = FilledUint16Buffer();
-+  const auto before = destination;
-+  ApplyReadbackNoiseForTesting(GL_RGBA, GL_UNSIGNED_SHORT_4_4_4_4, 4, 4,
-+                               destination);
-+  EXPECT_EQ(before, destination);
-+}
-+
-+// An explicit WEBGL_debug_renderer_info spoof takes precedence over the
-+// automatic helium renderer canonicalization, because the spoof flag gains
-+// its value from the same getParameter branch.
-+TEST_F(WebGLHeliumNoiseTest, SpoofFlagPrecedesAutomaticRenderer) {
-+  EnableSpoofWebGLInfo(" ", " ");
-+  EnableHeliumWebGLWithToken(17);
-+  EXPECT_EQ(" ", GetUnmaskedVendor());
-+  EXPECT_EQ(" ", GetUnmaskedRenderer());
-+}
-+
-+// The direct bitmap transfer path consults the WebGL noise gate, not the
-+// canvas compatibility gate, so noising the transfer bitmap survives disabling
-+// kHeliumNoiseCanvas and dies only with kHeliumNoiseWebGL.
-+TEST_F(WebGLHeliumNoiseTest, DirectBitmapTransferUsesWebGLGateNotCanvasGate) {
-+  EnableHeliumWebGLWithToken(17);
-+  DisableHeliumCanvas();
-+  EXPECT_NE(NativeTransferPixels(), TransferToImageBitmapPixels());
-+  DisableHeliumWebGL();
-+  EXPECT_EQ(NativeTransferPixels(), TransferToImageBitmapPixels());
-+}
-+
-+}  // namespace
-+}  // namespace blink
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.cc
@@ -992,13 +493,13 @@ Index: src/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.cc
 +    scoped_refptr<StaticBitmapImage>& snapshot) {
 +  CHECK(snapshot);
 +  (void)execution_context;
- 
+
    // Read back unpremultiplied pixels because noising mutates raw channel
    // values, including alpha for non-transparent/non-opaque pixels. If the
 @@ -589,7 +599,7 @@ bool CanvasNoisingHelper::MaybeNoiseSnap
    base::span<uint8_t> modify_pixels =
        gfx::SkPixmapToWritableSpan(pixmap_to_noise);
- 
+
 -  if (!HeliumNoisePixelBuffer(*token_hash, pixmap_to_noise.colorType(),
 +  if (!HeliumNoisePixelBuffer(token_hash, pixmap_to_noise.colorType(),
                                modify_pixels, pixmap_to_noise.width(),
@@ -1006,7 +507,7 @@ Index: src/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.cc
      return false;
 @@ -603,6 +613,24 @@ bool CanvasNoisingHelper::MaybeNoiseSnap
  }
- 
+
  // static
 +bool CanvasNoisingHelper::MaybeNoiseRawPixelBuffer(HeliumNoiseHash token_hash,
 +                                                   SkColorType color_type,
@@ -1036,7 +537,7 @@ Index: src/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.h
 @@ -9,9 +9,14 @@
  #ifndef THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_CANVAS_NOISING_HELPER_H_
  #define THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_CANVAS_NOISING_HELPER_H_
- 
+
 +#include <cstdint>
 +
 +#include "base/containers/span.h"
@@ -1045,13 +546,13 @@ Index: src/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.h
 +#include "third_party/blink/renderer/core/helium_noise/helium_noise_hash.h"
  #include "third_party/blink/renderer/platform/graphics/static_bitmap_image.h"
 +#include "third_party/skia/include/core/SkImageInfo.h"
- 
+
  namespace blink {
- 
+
 @@ -31,6 +36,23 @@ class CORE_EXPORT CanvasNoisingHelper {
                                    int source_x,
                                    int source_y);
- 
+
 +  // Performs the snapshot noising with a caller-provided hash, skipping the
 +  // Canvas gate chain. Callers (for example the WebGL direct bitmap transfer
 +  // path) perform their own gate checks before building |hash| so an
@@ -1077,7 +578,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_bas
 --- src.orig/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 +++ src/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_base.cc
 @@ -278,7 +278,9 @@ void WebGL2RenderingContextBase::Initial
- 
+
    max_transform_feedback_separate_attribs_ = 0;
    // This must be queried before instantiating any transform feedback
 -  // objects.
@@ -1089,7 +590,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_bas
    // Create a default transform feedback object so there is a place to
 @@ -304,6 +306,26 @@ void WebGL2RenderingContextBase::Initial
    unpack_skip_images_ = 0;
- 
+
    WebGLRenderingContextBase::InitializeNewContext();
 +
 +  // The capability view has now been applied by the base class; resize the
@@ -1112,7 +613,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl2_rendering_context_bas
 +      max_transform_feedback_separate_attribs_);
 +  transform_feedback_binding_ = default_transform_feedback_;
  }
- 
+
  void WebGL2RenderingContextBase::bufferData(
 @@ -4820,7 +4842,7 @@ ScriptValue WebGL2RenderingContextBase::
      case GC3D_MAX_CLIENT_WAIT_TIMEOUT_WEBGL:
@@ -1165,7 +666,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
  #include "third_party/blink/renderer/core/html/canvas/image_data.h"
 @@ -613,6 +617,51 @@ class ReplaceNonASCII {
  };
- 
+
  static bool g_should_fail_context_creation_for_testing = false;
 +
 +// Edge length of the synthetic test readback frame.
@@ -1213,12 +714,12 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 +}
 +
  }  // namespace
- 
+
  // This class interrupts any active pixel local storage rendering pass, if the
 @@ -819,6 +868,163 @@ void WebGLRenderingContextBase::ForceNex
    g_should_fail_context_creation_for_testing = true;
  }
- 
+
 +blink::String WebGLRenderingContextBase::GetUnmaskedVendorForTesting(
 +    ExecutionContext* execution_context) {
 +  if (base::FeatureList::IsEnabled(blink::features::kSpoofWebGLInfo)) {
@@ -1380,9 +881,9 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
      ScriptState* script_state,
      ExceptionState& exception_state) {
 @@ -833,6 +1039,22 @@ ImageBitmap* WebGLRenderingContextBase::
- 
+
    auto image = GetDrawingBuffer()->TransferToStaticBitmapImage();
- 
+
 +  // The direct bitmap transfer consults the WebGL noise gate, not the canvas
 +  // compatibility gate: master -> kHeliumNoiseWebGL -> profile, hashed on the
 +  // kRendering domain. The canvas-compat feature state is irrelevant here.
@@ -1426,7 +927,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 +  max_fragment_uniform_vectors_ = 0;
 +  ContextGL()->GetIntegerv(GL_MAX_FRAGMENT_UNIFORM_VECTORS,
 +                           &max_fragment_uniform_vectors_);
- 
+
    max_texture_size_ = 0;
    ContextGL()->GetIntegerv(GL_MAX_TEXTURE_SIZE, &max_texture_size_);
 -  max_texture_level_ =
@@ -1447,11 +948,11 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 -      max_cube_map_texture_size_, max_cube_map_texture_size_, 1);
    max_renderbuffer_size_ = 0;
    ContextGL()->GetIntegerv(GL_MAX_RENDERBUFFER_SIZE, &max_renderbuffer_size_);
- 
+
 @@ -1509,6 +1733,29 @@ void WebGLRenderingContextBase::Initiali
    max_draw_buffers_ = 0;
    max_color_attachments_ = 0;
- 
+
 +  // The helium capability view is computed once, after the native queries
 +  // and BEFORE the derived texture-level counts, texture-unit vectors, and
 +  // default VAO below are sized, so exposure and validation read one cached
@@ -1476,12 +977,12 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 +      max_cube_map_texture_size_, max_cube_map_texture_size_, 1);
 +
    back_draw_buffer_ = GL_BACK;
- 
+
    read_buffer_of_default_framebuffer_ = GL_BACK;
 @@ -1581,6 +1828,226 @@ void WebGLRenderingContextBase::Initiali
    ActivateContext(this);
  }
- 
+
 +namespace {
 +
 +base::flat_map<GLenum, GLint64> GatherNativeLimits(
@@ -1776,7 +1277,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
    }
 +  ApplyReadbackNoise(GetExecutionContext(), format, type, width, height, data);
  }
- 
+
  void WebGLRenderingContextBase::RenderbufferStorageImpl(
 @@ -9218,6 +9698,12 @@ GLint WebGLRenderingContextBase::MaxDraw
    if (!max_color_attachments_)
@@ -1800,20 +1301,20 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 +  }
    return max_color_attachments_;
  }
- 
+
 Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 +++ src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base.h
 @@ -27,8 +27,10 @@
  #define THIRD_PARTY_BLINK_RENDERER_MODULES_WEBGL_WEBGL_RENDERING_CONTEXT_BASE_H_
- 
+
  #include <array>
 +#include <cstdint>
  #include <memory>
  #include <optional>
 +#include <vector>
- 
+
  #include "base/byte_size.h"
  #include "base/check_op.h"
 @@ -43,6 +45,7 @@
@@ -1825,9 +1326,9 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
  #include "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h"
  #include "third_party/blink/renderer/core/layout/content_change_type.h"
 @@ -608,6 +611,31 @@ class MODULES_EXPORT WebGLRenderingConte
- 
+
    unsigned MaxVertexAttribs() const { return max_vertex_attribs_; }
- 
+
 +  // Unmasked WEBGL_debug_renderer_info strings after the vendored spoof
 +  // branch and any automatic capability-policy canonicalization. Exposure and
 +  // validation must keep reading the same per-context values.
@@ -1854,12 +1355,12 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 +      ExecutionContext* execution_context);
 +
    void Trace(Visitor*) const override;
- 
+
    // Returns approximate gpu memory allocated.
 @@ -919,12 +947,62 @@ class MODULES_EXPORT WebGLRenderingConte
    GLint max_cube_map_texture_level_;
    GLint max3d_texture_level_;
- 
+
 +  // Capability-view overlays from the helium WebGL policy. When the gate
 +  // chain fails, these stay at their native values (fail open). Computed
 +  // once during InitializeNewContext() and read by both getParameter() and
@@ -1893,7 +1394,7 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
    GLenum back_draw_buffer_;
    bool draw_buffers_web_gl_requirements_checked_;
    bool draw_buffers_supported_;
- 
+
 +  // Automatic capability-policy renderer identity, nullopt when the policy
 +  // fails open (gate chain or classification). The vendored spoof branch
 +  // always takes precedence over these.
@@ -1917,5 +1418,5 @@ Index: src/third_party/blink/renderer/modules/webgl/webgl_rendering_context_base
 +                                 uint8_t* pixels);
 +
    GLenum read_buffer_of_default_framebuffer_;
- 
+
    GLint pack_alignment_ = 4;

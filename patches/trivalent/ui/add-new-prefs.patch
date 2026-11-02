@@ -16,7 +16,7 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
 @@ -227,6 +227,24 @@
    (*s_allowlist)[::prefs::kHeliumNativeFrameMaterials] =
        settings_api::PrefType::kBoolean;
- 
+
 +  // Trivalent
 +  (*s_allowlist)[::prefs::kWebRTCIPHandlingPolicy] =
 +      settings_api::PrefType::kString;
@@ -88,18 +88,9 @@ index a04498131d..64ab734881 100644
  </settings-section>
  <!--_html_template_end_-->`;
 diff --git a/chrome/browser/resources/settings/search_page/search_page.ts b/chrome/browser/resources/settings/search_page/search_page.ts
-index d17043c336..7039a41962 100644
 --- a/chrome/browser/resources/settings/search_page/search_page.ts
 +++ b/chrome/browser/resources/settings/search_page/search_page.ts
-@@ -15,6 +15,7 @@ import './extension_controlled_message.js';
- import './search_engine_icon.js';
- import './search_engine_list_dialog.js';
- import '../settings_page/settings_section.js';
-+import '../controls/settings_toggle_button.js';
-
- import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
- import type {CrToastElement} from 'chrome://resources/cr_elements/cr_toast/cr_toast.js';
-@@ -23,6 +24,7 @@ import {WebUiListenerMixinLit} from 'chrome://resources/cr_elements/web_ui_liste
+@@ -24,6 +24,7 @@
  import {assert} from 'chrome://resources/js/assert.js';
  import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
  import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';

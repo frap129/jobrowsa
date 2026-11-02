@@ -184,7 +184,7 @@ index 6801927b..90e90b1a 100644
 +  "V8_ENABLE_DRUMBRAKE",
    "V8_ENABLE_SANDBOX",
    "V8_DEPRECATION_WARNINGS",
-   "V8_IMMINENT_DEPRECATION_WARNINGS",
+   "V8_DISALLOW_JS_IN_API_INTERRUPTS_IS_CHECKED",
 @@ -1033,6 +1034,9 @@ if (v8_enable_pointer_compression || v8_enable_31bit_smis_on_64bit_arch) {
  if (v8_enable_sandbox) {
    enabled_external_v8_defines += [ "V8_ENABLE_SANDBOX" ]

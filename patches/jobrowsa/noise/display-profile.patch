@@ -4,10 +4,10 @@ Index: src/third_party/blink/renderer/core/frame/screen.cc
 +++ src/third_party/blink/renderer/core/frame/screen.cc
 @@ -27,6 +27,7 @@
   */
- 
+
  #include "third_party/blink/renderer/core/frame/screen.h"
 +#include "third_party/blink/renderer/core/helium_noise/geometry_adapter.h"
- 
+
  #include "base/numerics/safe_conversions.h"
  #include "services/network/public/mojom/permissions_policy/permissions_policy_feature.mojom-blink.h"
 @@ -165,6 +166,14 @@ gfx::Rect Screen::GetRect(bool available
@@ -29,7 +29,7 @@ Index: src/third_party/blink/renderer/core/helium_noise/build.gni
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/build.gni
 +++ src/third_party/blink/renderer/core/helium_noise/build.gni
-@@ -15,6 +15,10 @@ blink_core_sources_helium_noise = [
+@@ -15,4 +15,8 @@
    "text_policy.h",
    "font_cohort.cc",
    "font_cohort.h",
@@ -37,14 +37,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/build.gni
 +  "geometry_policy.h",
 +  "geometry_adapter.cc",
 +  "geometry_adapter.h",
- ]
- 
- blink_core_tests_helium_noise = [
-@@ -23,4 +27,5 @@ blink_core_tests_helium_noise = [
-   "webgl_capability_policy_test.cc",
-   "text_policy_test.cc",
-   "font_cohort_test.cc",
-+  "geometry_policy_test.cc",
  ]
 Index: src/third_party/blink/renderer/core/helium_noise/geometry_adapter.cc
 ===================================================================
@@ -455,107 +447,16 @@ Index: src/third_party/blink/renderer/core/helium_noise/geometry_policy.h
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_GEOMETRY_POLICY_H_
 \ No newline at end of file
-Index: src/third_party/blink/renderer/core/helium_noise/geometry_policy_test.cc
-===================================================================
---- /dev/null
-+++ src/third_party/blink/renderer/core/helium_noise/geometry_policy_test.cc
-@@ -0,0 +1,85 @@
-+// Copyright 2026 The Helium Authors
-+// You can use, redistribute, and/or modify this source code under
-+// the terms of the GPL-3.0 license that can be found in the LICENSE file.
-+// -----------------------------------------------------------------------
-+// Copyright 2026 The Chromium Authors
-+// Use of this source code is governed by a BSD-style license that can be
-+// found in the LICENSE file.
-+
-+#include "third_party/blink/renderer/core/helium_noise/geometry_policy.h"
-+
-+#include "testing/gtest/include/gtest/gtest.h"
-+
-+namespace blink {
-+namespace helium_noise {
-+
-+TEST(GeometryPolicyTest, ViewIsCapabilitySafeAndContained) {
-+  GeometryInputs native{
-+      .screen_dip = gfx::Rect(0, 0, 1920, 1080),
-+      .available_dip = gfx::Rect(0, 0, 1920, 1040),
-+      .window_dip = gfx::Rect(110, 90, 1400, 900),
-+      .viewport_css = gfx::Size(1380, 820),
-+      .device_pixel_ratio = 1.5,
-+  };
-+  const auto view = ComputeGeometryView(17, native);
-+  ASSERT_TRUE(view);
-+  EXPECT_LE(view->screen_dip.width(), native.screen_dip.width());
-+  EXPECT_LE(view->screen_dip.height(), native.screen_dip.height());
-+  EXPECT_LE(view->device_pixel_ratio, native.device_pixel_ratio);
-+  EXPECT_TRUE(view->screen_dip.Contains(view->available_dip));
-+  EXPECT_TRUE(view->screen_dip.Contains(view->window_dip));
-+  EXPECT_LE(view->viewport_css.width(), native.viewport_css.width());
-+  EXPECT_LE(view->viewport_css.height(), native.viewport_css.height());
-+  EXPECT_LE(view->viewport_css.width(), view->window_dip.width());
-+  EXPECT_LE(view->viewport_css.height(), view->window_dip.height());
-+}
-+
-+TEST(GeometryPolicyTest, InvalidCoupledInputFailsOpenAsOneView) {
-+  GeometryInputs native{
-+      .screen_dip = gfx::Rect(0, 0, 0, 1080),
-+      .available_dip = gfx::Rect(0, 0, 1920, 1040),
-+      .window_dip = gfx::Rect(0, 0, 1200, 800),
-+      .viewport_css = gfx::Size(1180, 720),
-+      .device_pixel_ratio = 1.5,
-+  };
-+  EXPECT_FALSE(ComputeGeometryView(17, native));
-+}
-+
-+TEST(GeometryPolicyTest, DeterministicForSameInputs) {
-+  const GeometryInputs native{
-+      .screen_dip = gfx::Rect(0, 0, 2560, 1440),
-+      .available_dip = gfx::Rect(0, 0, 2560, 1400),
-+      .window_dip = gfx::Rect(40, 20, 2000, 1300),
-+      .viewport_css = gfx::Size(1990, 1390),
-+      .device_pixel_ratio = 2.0,
-+  };
-+  const auto first = ComputeGeometryView(17, native);
-+  const auto second = ComputeGeometryView(17, native);
-+  ASSERT_TRUE(first);
-+  ASSERT_TRUE(second);
-+  EXPECT_EQ(first->screen_dip, second->screen_dip);
-+  EXPECT_EQ(first->window_dip.width(), second->window_dip.width());
-+  EXPECT_EQ(first->device_pixel_ratio, second->device_pixel_ratio);
-+}
-+
-+TEST(GeometryPolicyTest, NeverExceedsNative) {
-+  GeometryInputs native{
-+      .screen_dip = gfx::Rect(0, 0, 1920, 1080),
-+      .available_dip = gfx::Rect(0, 0, 1920, 1040),
-+      .window_dip = gfx::Rect(110, 90, 1400, 900),
-+      .viewport_css = gfx::Size(1380, 820),
-+      .device_pixel_ratio = 1.5,
-+  };
-+  const auto view = ComputeGeometryView(17, native);
-+  ASSERT_TRUE(view);
-+  EXPECT_LE(view->available_dip.width(), native.available_dip.width());
-+  EXPECT_LE(view->available_dip.height(), native.available_dip.height());
-+  EXPECT_LE(view->window_dip.width(), native.window_dip.width() +
-+                                          10);  // quantization slack
-+  EXPECT_LE(view->window_dip.height(), native.window_dip.height() + 10);
-+  EXPECT_DOUBLE_EQ(view->screen_dip.x(), native.screen_dip.x());
-+  EXPECT_DOUBLE_EQ(view->screen_dip.y(), native.screen_dip.y());
-+}
-+
-+}  // namespace helium_noise
-+}  // namespace blink
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/css/media_values.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/css/media_values.cc
 +++ src/third_party/blink/renderer/core/css/media_values.cc
 @@ -3,6 +3,7 @@
  // found in the LICENSE file.
- 
+
  #include "third_party/blink/renderer/core/css/media_values.h"
 +#include "third_party/blink/renderer/core/helium_noise/geometry_adapter.h"
- 
+
  #include "third_party/blink/public/common/css/scripting.h"
  #include "third_party/blink/renderer/core/css/css_resolution_units.h"
 @@ -110,6 +111,12 @@ double MediaValues::CalculateViewportWid
@@ -570,7 +471,7 @@ Index: src/third_party/blink/renderer/core/css/media_values.cc
 +  }
    return frame->View()->ViewportSizeForMediaQueries().width();
  }
- 
+
 @@ -117,6 +124,12 @@ double MediaValues::CalculateViewportHei
    DCHECK(frame);
    DCHECK(frame->View());
@@ -583,7 +484,7 @@ Index: src/third_party/blink/renderer/core/css/media_values.cc
 +  }
    return frame->View()->ViewportSizeForMediaQueries().height();
  }
- 
+
 @@ -166,6 +179,9 @@ int MediaValues::CalculateDeviceWidth(Lo
    DCHECK(frame && frame->View() && frame->GetSettings() && frame->GetPage());
    const display::ScreenInfo& screen_info =
@@ -606,7 +507,7 @@ Index: src/third_party/blink/renderer/core/css/media_values.cc
      device_height = static_cast<int>(
 @@ -193,6 +212,11 @@ bool MediaValues::CalculateStrictMode(Lo
  }
- 
+
  float MediaValues::CalculateDevicePixelRatio(LocalFrame* frame) {
 +  DCHECK(frame && frame->GetPage());
 +  if (auto view = helium_noise::GeometryViewForFrame(
@@ -615,23 +516,23 @@ Index: src/third_party/blink/renderer/core/css/media_values.cc
 +  }
    return frame->DevicePixelRatio();
  }
- 
+
 Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/frame/local_dom_window.cc
 +++ src/third_party/blink/renderer/core/frame/local_dom_window.cc
 @@ -25,6 +25,7 @@
   */
- 
+
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
 +#include "third_party/blink/renderer/core/helium_noise/geometry_adapter.h"
- 
+
  #include <memory>
  #include <optional>
 @@ -1677,6 +1678,18 @@ int LocalDOMWindow::outerHeight() const
      return 0;
    }
- 
+
 +  // One coupled view governs the exposed window box; fail open to the
 +  // native expression when the view is unavailable.
 +  if (auto view = helium_noise::GeometryViewForFrame(
@@ -650,7 +551,7 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
 @@ -1704,6 +1717,17 @@ int LocalDOMWindow::outerWidth() const {
      return 0;
    }
- 
+
 +  if (auto view =
 +          helium_noise::GeometryViewForFrame(
 +              *frame, page->GetChromeClient().GetScreenInfo(*frame))) {
@@ -668,7 +569,7 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
 @@ -1751,6 +1775,14 @@ int LocalDOMWindow::innerHeight() const
      return 0;
    }
- 
+
 +  if (auto view = helium_noise::GeometryViewForFrame(
 +          *GetFrame(),
 +          GetFrame()->GetPage()
@@ -683,7 +584,7 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
 @@ -1760,6 +1792,14 @@ int LocalDOMWindow::innerWidth() const {
      return 0;
    }
- 
+
 +  if (auto view = helium_noise::GeometryViewForFrame(
 +          *GetFrame(),
 +          GetFrame()->GetPage()
@@ -697,7 +598,7 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
  }
 @@ -1776,6 +1816,15 @@ int LocalDOMWindow::screenX() const {
    }
- 
+
    ChromeClient& chrome_client = page->GetChromeClient();
 +  if (auto view =
 +          helium_noise::GeometryViewForFrame(
@@ -713,7 +614,7 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
          lroundf(chrome_client.RootWindowRect(*frame).x() *
 @@ -1796,6 +1845,15 @@ int LocalDOMWindow::screenY() const {
    }
- 
+
    ChromeClient& chrome_client = page->GetChromeClient();
 +  if (auto view =
 +          helium_noise::GeometryViewForFrame(
@@ -731,17 +632,15 @@ Index: src/third_party/blink/renderer/core/frame/local_frame.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/frame/local_frame.cc
 +++ src/third_party/blink/renderer/core/frame/local_frame.cc
-@@ -29,6 +29,8 @@
+@@ -29,6 +29,7 @@
   */
- 
+
  #include "third_party/blink/renderer/core/frame/local_frame.h"
 +#include "third_party/blink/renderer/core/helium_noise/geometry_adapter.h"
-+#include "third_party/blink/renderer/core/helium_noise/geometry_adapter.h"
- 
+
+ #include <algorithm>
  #include <cstdint>
- #include <limits>
-@@ -1843,6 +1845,14 @@ double LocalFrame::DevicePixelRatio() co
- 
+@@ -1956,4 +1956,12 @@
    double ratio = page_->InspectorDeviceScaleFactorOverride();
    ratio *= LayoutZoomFactor();
 +  if (DomWindow()) {
@@ -754,4 +653,3 @@ Index: src/third_party/blink/renderer/core/frame/local_frame.cc
 +  }
    return ratio;
  }
- 

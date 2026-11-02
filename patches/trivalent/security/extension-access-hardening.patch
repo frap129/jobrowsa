@@ -14,16 +14,16 @@ diff --git a/extensions/common/extension_features.cc b/extensions/common/extensi
 index c601a1dcd4..51dc173208 100644
 --- a/extensions/common/extension_features.cc
 +++ b/extensions/common/extension_features.cc
-@@ -96,7 +96,7 @@ BASE_FEATURE(kWebRequestPerContextEventDispatch,
+@@ -104,7 +104,7 @@
  // For historical reasons, this includes some APIs. Please don't add more.
 
  BASE_FEATURE(kAllowWithholdingExtensionPermissionsOnInstall,
 -             base::FEATURE_DISABLED_BY_DEFAULT);
 +             base::FEATURE_ENABLED_BY_DEFAULT);
 
- BASE_FEATURE(kCheckingNoExtensionIdInExtensionIpcs,
-              "EMF_NO_EXTENSION_ID_FOR_EXTENSION_SOURCE",
-@@ -228,7 +228,7 @@ BASE_FEATURE(kEnterpriseExtensionDOMActivityTelemetry,
+ BASE_FEATURE(kBlockBackgroundContentsOffExtentNavigation,
+              base::FEATURE_ENABLED_BY_DEFAULT);
+@@ -236,7 +236,7 @@
               base::FEATURE_ENABLED_BY_DEFAULT);
 
  BASE_FEATURE(kDebuggerAPIRestrictedToDevMode,
@@ -32,7 +32,7 @@ index c601a1dcd4..51dc173208 100644
 
  BASE_FEATURE(kExtensionBrowserNamespaceOnWebPages,
               base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -242,7 +242,7 @@ BASE_FEATURE(kExtensionContentVerificationUsesExtensionRoot,
+@@ -247,7 +247,7 @@
  BASE_FEATURE(kEnableShouldShowPromotion, base::FEATURE_DISABLED_BY_DEFAULT);
 
  BASE_FEATURE(kSearchEngineExplicitChoiceDialog,
@@ -41,16 +41,12 @@ index c601a1dcd4..51dc173208 100644
 
  BASE_FEATURE_PARAM(bool,
                     kSearchEngineExplicitChoiceDialogEscapable,
-@@ -246,10 +246,10 @@
-                    kSearchEngineExplicitChoiceDialogUnlimitedShows,
-                    &kSearchEngineExplicitChoiceDialog,
+@@ -261,6 +261,6 @@
                     "unlimited_shows",
 -                   true);
 +                   false);
- 
+
  BASE_FEATURE(kSearchEngineUnconditionalDialog,
 -             base::FEATURE_DISABLED_BY_DEFAULT);
 +             base::FEATURE_ENABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kOptimizeWebRequestProxy, base::FEATURE_ENABLED_BY_DEFAULT);
- 
+
