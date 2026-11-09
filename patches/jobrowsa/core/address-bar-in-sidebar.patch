@@ -1,13 +1,3 @@
---- a/chrome/browser/ui/BUILD.gn
-+++ b/chrome/browser/ui/BUILD.gn
-@@ -3559,6 +3559,7 @@
-       "views/helium/frame_corner_radius.h",
-       "views/helium/native_frame_materials.cc",
-       "views/helium/native_frame_materials.h",
-+      "views/tabs/vertical/vertical_tab_strip_header_view.cc",
-     ]
-
-     sources += get_target_outputs(":webui_name_variants")
 --- a/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 +++ b/chrome/browser/ui/views/tabs/vertical/BUILD.gn
 @@ -12,6 +12,7 @@
@@ -16,8 +6,30 @@
      "vertical_tab_strip_focus_swipe_controller.h",
 +    "vertical_tab_strip_header_view.h",
      "vertical_tab_strip_scroll_bar.h",
+     "vertical_tab_strip_segmented_control.h",
      "vertical_tab_strip_top_container.h",
-   ]
+@@ -43,6 +44,7 @@
+     "vertical_tab_strip_bottom_container.cc",
+     "vertical_tab_strip_expand_on_hover_lock.cc",
+     "vertical_tab_strip_focus_swipe_controller.cc",
++    "vertical_tab_strip_header_view.cc",
+     "vertical_tab_strip_scroll_bar.cc",
+     "vertical_tab_strip_segmented_control.cc",
+     "vertical_tab_strip_top_container.cc",
+@@ -70,9 +72,13 @@
+     "//chrome/browser/ui/tabs/saved_tab_groups",
+     "//chrome/browser/ui/user_education",
+     "//chrome/browser/ui/views:layout_provider",
++    "//chrome/browser/ui/views/download",
++    "//chrome/browser/ui/views/extensions:extensions_toolbar_desktop",
+     "//chrome/browser/ui/views/frame",
+     "//chrome/browser/ui/views/frame:browser_view_header",
+     "//chrome/browser/ui/views/frame:vertical_tab_strip_region_view",
++    "//chrome/browser/ui/views/location_bar",
++    "//chrome/browser/ui/views/profiles:avatar_toolbar_button",
+     "//chrome/browser/ui/views/tabs/common",
+     "//chrome/browser/ui/views/tabs/common:impl",
+     "//chrome/browser/ui/views/tabs/dragging:tab_drag_target",
 --- a/chrome/browser/ui/views/toolbar/BUILD.gn
 +++ b/chrome/browser/ui/views/toolbar/BUILD.gn
 @@ -252,6 +252,7 @@
@@ -280,7 +292,7 @@
  #include "chrome/browser/ui/web_applications/app_browser_controller.h"
  #include "chrome/grit/generated_resources.h"
  #include "components/tabs/public/tab_group.h"
-@@ -135,6 +136,13 @@
+@@ -153,6 +154,13 @@
    content_area_view_->SetPaintToLayer();
    content_area_view_->layer()->SetFillsBoundsOpaquely(false);
 
@@ -294,7 +306,7 @@
    // --------------
    // Views that go into the content area below
 
-@@ -283,6 +291,12 @@
+@@ -301,6 +309,12 @@
      return false;
    }
 
@@ -307,22 +319,22 @@
    if (IsHitInView(bottom_button_container_, point)) {
      gfx::Point point_in_child = point;
      views::View::ConvertPointToTarget(this, bottom_button_container_,
-@@ -476,9 +490,13 @@
+@@ -494,9 +508,13 @@
 
  gfx::Size VerticalTabStripRegionView::GetMinimumSize() const {
    auto min_size = BaseTabStripRegionView::GetMinimumSize();
 +  const int min_uncollapsed =
 +      (browser_view() && browser_view()->IsVerticalAddressBarInSidebar())
 +          ? VerticalTabStripHeaderView::kMinimumWidth
-+          : kUncollapsedMinWidth;
++          : tabs::kVerticalTabStripUncollapsedMinWidth;
    min_size.set_width((state_controller_->IsCollapsed() || IsAnimatingSize())
-                          ? kCollapsedWidth
--                         : kUncollapsedMinWidth);
+                          ? tabs::kVerticalTabStripCollapsedWidth
+-                         : tabs::kVerticalTabStripUncollapsedMinWidth);
 +                         : min_uncollapsed);
    return min_size;
  }
 
-@@ -489,8 +507,13 @@
+@@ -507,8 +525,13 @@
        BrowserAnimationController::From(browser_view()->browser());
    const auto motion =
        controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip);
@@ -332,35 +344,35 @@
 +                     VerticalTabStripHeaderView::kMinimumWidth)
 +          : target_collapse_state_.uncollapsed_width;
    const int expand_amount =
--      std::max(0, target_collapse_state_.uncollapsed_width - kCollapsedWidth);
-+      std::max(0, target_uncollapsed_width - kCollapsedWidth);
+-      std::max(0, target_collapse_state_.uncollapsed_width -
++      std::max(0, target_uncollapsed_width -
+                       tabs::kVerticalTabStripCollapsedWidth);
    const double expand_percent =
        *controller->GetCurrentValue(TabStripAnimations::kVerticalTabStrip,
-                                    TabStripAnimations::kTabStripWidth);
-@@ -699,12 +722,20 @@
-     state_controller_->SetIsResizing(false);
+@@ -717,12 +740,19 @@
    }
 
+   tabs::VerticalTabStripState new_state;
+-  new_state.collapsed =
+-      proposed_width <= tabs::kVerticalTabStripCollapseSnapWidth;
 +  const int min_uncollapsed =
 +      (browser_view() && browser_view()->IsVerticalAddressBarInSidebar())
 +          ? VerticalTabStripHeaderView::kMinimumWidth
-+          : kUncollapsedMinWidth;
-+  const int collapse_snap_width = (min_uncollapsed + kCollapsedWidth) / 2;
-+
-   tabs::VerticalTabStripState new_state;
--  new_state.collapsed = proposed_width <= kCollapseSnapWidth;
++          : tabs::kVerticalTabStripUncollapsedMinWidth;
++  const int collapse_snap_width =
++      (min_uncollapsed + tabs::kVerticalTabStripCollapsedWidth) / 2;
 +  const bool can_collapse =
 +      !browser_view() || !browser_view()->IsVerticalAddressBarInSidebar();
 +  new_state.collapsed = can_collapse && proposed_width <= collapse_snap_width;
    new_state.uncollapsed_width = target_collapse_state_.uncollapsed_width;
    if (!new_state.collapsed) {
      new_state.uncollapsed_width =
--        std::clamp(proposed_width, kUncollapsedMinWidth, kUncollapsedMaxWidth);
-+        std::clamp(proposed_width, min_uncollapsed, kUncollapsedMaxWidth);
+-        std::clamp(proposed_width, tabs::kVerticalTabStripUncollapsedMinWidth,
++        std::clamp(proposed_width, min_uncollapsed,
+                    tabs::kVerticalTabStripUncollapsedMaxWidth);
      if (std::abs(new_state.uncollapsed_width -
                   tabs::kVerticalTabStripDefaultUncollapsedWidth) <
-         kSnapDistance) {
-@@ -911,6 +942,10 @@
+@@ -917,6 +947,10 @@
    // the collapsing state.
    bool collapsed = state != tabs::VerticalTabStripCollapseState::kExpanded;
 
@@ -371,7 +383,7 @@
    UpdateResizeAreaVisibility();
 
    resize_area_width_ = collapsed ? kCollapsedResizeAreaWidth : kResizeAreaWidth;
-@@ -1266,5 +1301,9 @@
+@@ -1235,5 +1269,9 @@
    }
  }
 
