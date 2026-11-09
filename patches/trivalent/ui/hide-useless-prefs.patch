@@ -59,20 +59,18 @@ index 94859e1cb8..bc57e3f578 100644
  <!--_html_template_end_-->`;
    // clang-format on
  }
-diff --git a/chrome/browser/resources/settings/autofill_page/collapsible_autofill_settings_card.html b/chrome/browser/resources/settings/autofill_page/collapsible_autofill_settings_card.html
-index ea471ade16..d2bb45f62b 100644
---- a/chrome/browser/resources/settings/autofill_page/collapsible_autofill_settings_card.html
-+++ b/chrome/browser/resources/settings/autofill_page/collapsible_autofill_settings_card.html
-@@ -12,6 +12,7 @@
-   }
- </style>
-
+diff --git a/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts b/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts
+--- a/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts
++++ b/chrome/browser/resources/settings/autofill_page/autofill_page.html.ts
+@@ -64,9 +64,11 @@
+   ` : ''}
+ </div>
+ 
 +<if expr="is_chromeos">
- <cr-expand-button class="cr-row first" expanded="{{expanded_}}">
-   <div id="header-text">
-     <div>$i18n{yourSavedInfoAutofillSettingsLabel}</div>
-@@ -105,3 +106,4 @@
-     </settings-walletable-pass-detection-toggle>
-   </template>
- </cr-collapse>
+ <settings-section page-title="$i18n{yourSavedInfoAutofillSettingsLabel}">
+   <collapsible-autofill-settings-card></collapsible-autofill-settings-card>
+ </settings-section>
 +</if>
+ 
+ <settings-section page-title="$i18n{yourSavedInfoRelatedServicesTitle}">
+   <div route-path="default">

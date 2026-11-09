@@ -23,16 +23,17 @@ diff --git a/chrome/browser/resources/settings/people_page/people_page.html.ts b
  
  <if expr="not is_chromeos">
 diff --git a/chrome/browser/resources/settings/privacy_page/privacy_page.html b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-index ff64109f8e..5e52787032 100644
 --- a/chrome/browser/resources/settings/privacy_page/privacy_page.html
 +++ b/chrome/browser/resources/settings/privacy_page/privacy_page.html
-@@ -37,6 +37,6 @@
+@@ -36,8 +36,8 @@
+     </cr-link-row>
+     ` : ''}
      <cr-link-row id="securityLinkRow" start-icon="privacy:lock"
 -        class="hr" label="$i18n{securityPageTitle}"
 -        sub-label="$i18n{securityPageDescription}"
 +        class="hr" label="$i18n{privacyPageTitle}"
 +        sub-label="$i18n{privacyGuidePromoBody}"
-         on-click="onSecurityPageClick_"
+         @click="${this.onSecurityPageClick_}"
          role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
      <cr-link-row id="siteSettingsLinkRow" start-icon="privacy:page-info"
 diff --git a/chrome/browser/resources/settings/route.ts b/chrome/browser/resources/settings/route.ts

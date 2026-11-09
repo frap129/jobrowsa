@@ -13,22 +13,25 @@ See the License for the specific language governing permissions and limitations 
 diff --git a/chrome/browser/ui/webui/settings/settings_ui.cc b/chrome/browser/ui/webui/settings/settings_ui.cc
 --- a/chrome/browser/ui/webui/settings/settings_ui.cc
 +++ b/chrome/browser/ui/webui/settings/settings_ui.cc
-@@ -362,9 +362,7 @@
+@@ -380,9 +380,7 @@
    html_source->AddBoolean("isOSSettings", false);
  #endif  // BUILDFLAG(IS_CHROMEOS)
-
+ 
 -  bool show_privacy_guide =
 -      base::FeatureList::IsEnabled(features::kPrivacyGuideForceAvailable) ||
 -      (!ShouldDisplayManagedUi(profile) && !profile->IsChild());
 +  bool show_privacy_guide = false;
    html_source->AddBoolean("showPrivacyGuide", show_privacy_guide);
-
+ 
    html_source->AddBoolean("enableHandTrackingContentSetting",
-@@ -567,7 +565,6 @@
-   bool glic_disallowed_by_admin = false;
-
-   auto glic_enablement = glic::GlicEnabling::EnablementForProfile(profile);
--  show_glic_section = glic_enablement.ShouldShowSettingsPage();
+@@ -593,10 +591,6 @@
+   // kAiSettingsPageForceAvailable; keep showing the Gemini page there.
+   // TODO(crbug.com/571928442): Derive AI settings page visibility in one place
+   // instead of checking the settings section per provider.
+-  show_glic_section =
+-      glic_enablement.ShouldShowSettingsPage() &&
+-      (!glic_service || glic_service->provider_spec().GetSettingsSection() ==
+-                            glic::GlicSettingsSection::kGemini);
    glic_disallowed_by_admin = glic_enablement.DisallowedByAdmin();
-
+ 
    if (glic_enablement.IsProfileEligible()) {

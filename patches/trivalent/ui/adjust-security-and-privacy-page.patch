@@ -13,46 +13,40 @@ See the License for the specific language governing permissions and limitations 
 diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html b/chrome/browser/resources/settings/privacy_page/security/security_page.html
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.html
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html
-@@ -3,6 +3,10 @@
-       padding: 0 var(--cr-section-padding);
-     }
-
+@@ -3,7 +3,12 @@
+ import {HttpsFirstModeSetting} from './security_page.js';
+ #html_wrapper_imports_end -->
+ 
+-  <settings-subpage page-title="$i18n{securityPageTitle}"
++  <style>
 +    #webrtcLabel {
 +      flex: 1;
 +    }
-+
-     .bullet-line {
-       align-items: center;
-       display: flex;
-@@ -80,7 +80,7 @@
-       pointer-events: auto;
-     }
-   </style>
--  <settings-subpage page-title="$i18n{securityPageTitle}"
++  </style>
 +  <settings-subpage page-title="$i18n{privacyPageTitle}"
        learn-more-url="$i18n{safeBrowsingHelpCenterURL}"
-       route-path$="[[routePath]]">
+       route-path="${this.routePath}">
      <div class="cr-row first">
-@@ -188,4 +188,46 @@
-         on-click="onManageCertificatesClick_" external>
+@@ -102,4 +107,46 @@
+         @click="${this.onManageCertificatesClick_}" external>
      </cr-link-row>
  
 +    <div id="hardeningSection">
 +      <div class="cr-row first"><h2 class="cr-title-text">Hardening</h2></div>
 +      <settings-toggle-button class="cr-row first"
-+        pref="{{prefs.incognito.launch_mode}}"
++        pref-key="incognito.launch_mode"
 +        label="$i18n{incognitoLaunchLabel}"
 +        sub-label="$i18n{incognitoLaunchDesc}">
 +      </settings-toggle-button>
-+      <template is="dom-if" if="[[prefs.incognito.launch_mode.value]]">
++      ${this.incognitoLaunchModePref_?.value ? html`
 +        <settings-toggle-button class="cr-row first"
-+          pref="{{prefs.incognito.startup_mode}}"
++          pref-key="incognito.startup_mode"
 +          label="$i18n{incognitoStartupLabel}"
 +          sub-label="$i18n{incognitoStartupDesc}">
 +        </settings-toggle-button>
-+      </template>
++      ` : ''}
 +      <settings-toggle-button class="cr-row"
-+        pref="{{prefs.disable_3d_apis}}"
++        pref-key="disable_3d_apis"
 +        label="$i18n{disable3dApisLabel}"
 +        sub-label="$i18n{disable3dApisDesc}">
 +      </settings-toggle-button>
@@ -63,18 +57,18 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
 +        <settings-dropdown-menu
 +          label="$i18n{webrtcHandlingPolicyLabel}"
 +          pref-key="webrtc.ip_handling_policy"
-+          menu-options="[[webrtcHandlingPolicyOptions_]]">
++          .menuOptions="${this.webrtcHandlingPolicyOptions_}">
 +        </settings-dropdown-menu>
 +      </div>
 +<if expr="is_linux or is_win">
 +      <settings-toggle-button class="cr-row"
-+        pref="{{prefs.net.network_service_sandbox}}"
++        pref-key="net.network_service_sandbox"
 +        label="$i18n{netServSandboxLabel}"
 +        sub-label="$i18n{netServSandboxDesc}">
 +      </settings-toggle-button>
 +</if>
 +      <settings-toggle-button class="cr-row"
-+        pref="{{prefs.extensions.disabled}}"
++        pref-key="extensions.disabled"
 +        label="$i18n{disableExtensionsLabel}"
 +        sub-label="$i18n{disableExtensionsDesc}">
 +      </settings-toggle-button>
@@ -83,15 +77,15 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
 diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
-@@ -18,6 +18,7 @@
+@@ -15,6 +15,7 @@
  import '../../simple_confirmation_dialog.js';
  import '../do_not_track_toggle.js';
  import './secure_dns.js';
 +import '../../controls/settings_dropdown_menu.js';
  
- import {PrefsMixin} from '/shared/settings/prefs/prefs_mixin.js';
- import {CrSettingsPrefs} from '/shared/settings/prefs/prefs_types.js';
-@@ -33,6 +34,7 @@
+ import {PrefService} from '/shared/settings/prefs2/pref_service.js';
+ import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
+@@ -31,6 +32,7 @@
  import type {SettingsCollapseRadioButtonElement} from '../../controls/collapse_radio_button.js';
  import type {SettingsRadioGroupElement} from '../../controls/settings_radio_group.js';
  import type {SettingsToggleButtonElement} from '../../controls/settings_toggle_button.js';
@@ -99,39 +93,44 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
  import {loadTimeData} from '../../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl, PrivacyElementInteractions, SafeBrowsingInteractions} from '../../metrics_browser_proxy.js';
-@@ -127,6 +129,19 @@
-       },
-       // </if>
+@@ -125,6 +127,8 @@
+       enableHashPrefixRealTimeLookups_: {type: Boolean},
+       hideExtendedReportingRadioButton_: {type: Boolean},
+       showDisableSafebrowsingDialog_: {type: Boolean},
++      incognitoLaunchModePref_: {type: Object},
++      webrtcHandlingPolicyOptions_: {type: Array},
  
-+      webrtcHandlingPolicyOptions_: {
-+        readOnly: true,
-+        type: Array,
-+        value() {
-+          return [
-+            {value: "default", name: "Default"},
-+            {value: "default_public_and_private_interfaces", name: "Default Public and Private Interfaces"},
-+            {value: "default_public_interface_only", name: "Default Public Interface Only"},
-+            {value: "disable_non_proxied_udp", name: "Disable Non-Proxied UDP"},
-+          ];
-+        },
-+      },
-+
        /**
-        * Valid safe browsing states.
-        */
-@@ -218,6 +233,7 @@
-       },
-     };
-   }
-+  declare private webrtcHandlingPolicyOptions_: DropdownMenuOptionList;
-   declare private showSecureDnsSetting_: boolean;
+        * A timestamp that records the last time the user visited this page or
+@@ -188,6 +192,16 @@
+       chrome.settingsPrivate.PrefObject<boolean>|undefined;
+   protected accessor passwordManagerLeakDetectionPref_:
+       chrome.settingsPrivate.PrefObject<boolean>|undefined;
++  protected accessor incognitoLaunchModePref_:
++      chrome.settingsPrivate.PrefObject<boolean>|undefined;
++  protected accessor webrtcHandlingPolicyOptions_: DropdownMenuOptionList = [
++    {value: "default", name: "Default"},
++    {value: "default_public_and_private_interfaces",
++     name: "Default Public and Private Interfaces"},
++    {value: "default_public_interface_only",
++     name: "Default Public Interface Only"},
++    {value: "disable_non_proxied_udp", name: "Disable Non-Proxied UDP"},
++  ];
  
-   // <if expr="is_chromeos">
+   private metricsBrowserProxy_: MetricsBrowserProxy =
+       MetricsBrowserProxyImpl.getInstance();
+@@ -199,6 +213,7 @@
+ 
+     this.mirrorPrefs({
+       'generated.https_first_mode_enabled': 'httpsFirstModePref_',
++      'incognito.launch_mode': 'incognitoLaunchModePref_',
+       'profile.password_manager_leak_detection':
+           'passwordManagerLeakDetectionPref_',
+     });
 diff --git a/components/security_interstitials/core/browser/resources/interstitial_large.js b/components/security_interstitials/core/browser/resources/interstitial_large.js
-index 5f4217446a..8dc0759c9b 100644
 --- a/components/security_interstitials/core/browser/resources/interstitial_large.js
 +++ b/components/security_interstitials/core/browser/resources/interstitial_large.js
-@@ -335,8 +335,6 @@ function setupEvents() {
+@@ -335,8 +335,6 @@
    }
  
    preventDefaultOnPoundLinkClicks();
@@ -140,4 +139,3 @@ index 5f4217446a..8dc0759c9b 100644
    setupSSLDebuggingInfo();
  
    const disableKeyboardOverride =
- 

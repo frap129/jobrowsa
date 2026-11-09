@@ -39,19 +39,20 @@ diff --git a/chrome/browser/extensions/api/settings_private/prefs_util.cc b/chro
    (*s_allowlist)[::embedder_support::kAlternateErrorPagesEnabled] =
        settings_api::PrefType::kBoolean;
 diff --git a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-index 41b80c71f3..1f4f2bedf7 100644
 --- a/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
 +++ b/chrome/browser/resources/settings/appearance_page/appearance_page.html.ts
-@@ -108,2 +108,7 @@
+@@ -62,6 +62,11 @@
+         </cr-button>
+       ` : ''}
      </div>
 +    <div class="hr"></div>
 +    <settings-toggle-button
-+       pref-key="webkit.webprefs.force_dark_mode_enabled"
-+       label="$i18n{websiteDarkMode}">
++        pref-key="webkit.webprefs.force_dark_mode_enabled"
++        label="$i18n{websiteDarkMode}">
 +    </settings-toggle-button>
-     <div class="hr" ?hidden="${!this.showHr_(
-         this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
-     </div>
+     <div class="hr"
+         ?hidden="${!this.showHr_(
+             this.pageVisibility_.setTheme, this.pageVisibility_.homeButton)}">
 diff --git a/chrome/browser/resources/settings/system_page/system_page.html.ts b/chrome/browser/resources/settings/system_page/system_page.html.ts
 index f70f5d24aa..e20ab1a318 100644
 --- a/chrome/browser/resources/settings/system_page/system_page.html.ts
@@ -69,32 +70,3 @@ index f70f5d24aa..e20ab1a318 100644
  <if expr="is_win">
    ${this.showProcessIsolationSetting_ ? html`
      <div class="hr"></div>
-diff --git a/chrome/browser/resources/settings/search_page/search_page.html.ts b/chrome/browser/resources/settings/search_page/search_page.html.ts
-index a04498131d..64ab734881 100644
---- a/chrome/browser/resources/settings/search_page/search_page.html.ts
-+++ b/chrome/browser/resources/settings/search_page/search_page.html.ts
-@@ -85,6 +85,13 @@ export function getHtml(this: SettingsSearchPageElement) {
-           @click="${this.onManageSearchEnginesClick_}"
-           role-description="$i18n{subpageArrowRoleDescription}"></cr-link-row>
-     ` : ''}
-+
-+    <settings-toggle-button id="searchSuggestToggle"
-+        class="hr"
-+        pref-key="search.suggest_enabled"
-+        label="$i18n{searchSuggestPref}"
-+        sub-label="$i18n{searchSuggestPrefDesc}">
-+    </settings-toggle-button>
-   </div>
- </settings-section>
- <!--_html_template_end_-->`;
-diff --git a/chrome/browser/resources/settings/search_page/search_page.ts b/chrome/browser/resources/settings/search_page/search_page.ts
---- a/chrome/browser/resources/settings/search_page/search_page.ts
-+++ b/chrome/browser/resources/settings/search_page/search_page.ts
-@@ -24,6 +24,7 @@
- import {assert} from 'chrome://resources/js/assert.js';
- import type {PropertyValues} from 'chrome://resources/lit/v3_0/lit.rollup.js';
- import {CrLitElement} from 'chrome://resources/lit/v3_0/lit.rollup.js';
-+import type {SettingsToggleButtonElement} from '../controls/settings_toggle_button.js';
-
- import {loadTimeData} from '../i18n_setup.js';
- import {routes} from '../route.js';

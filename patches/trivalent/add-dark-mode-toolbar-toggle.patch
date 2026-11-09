@@ -63,10 +63,10 @@ See the License for the specific language governing permissions and limitations 
  #if BUILDFLAG(ENABLE_PRINTING)
      case IDC_BASIC_PRINT:
        base::RecordAction(base::UserMetricsAction("Accel_Advanced_Print"));
-@@ -1958,6 +1962,7 @@
+@@ -1922,6 +1926,7 @@ void BrowserCommandController::InitCommandState() {
    command_updater_->UpdateCommandEnabled(
-       IDC_SHOW_TABS_FROM_OTHER_DEVICES_SIDE_PANEL,
-       TabsFromOtherDevicesSidePanelCoordinator::IsSupported(profile()));
+       IDC_SHOW_HISTORY_CLUSTERS_SIDE_PANEL,
+       (!guest_session && !profile()->IsSystemProfile()));
 +  command_updater_->UpdateCommandEnabled(IDC_WEBSITE_DARKMODE, true);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_DOWNLOADS, true);
    command_updater_->UpdateCommandEnabled(IDC_SHOW_COMMENTS_SIDE_PANEL, true);
