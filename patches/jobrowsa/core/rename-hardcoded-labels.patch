@@ -149,7 +149,7 @@ Index: src/third_party/ublock/assets/assets.json
 ===================================================================
 --- src.orig/third_party/ublock/assets/assets.json
 +++ src/third_party/ublock/assets/assets.json
-@@ -31,9 +31,9 @@
+@@ -28,10 +28,10 @@
  	"helium-annoyances": {
  		"content": "filters",
  		"group": "default",
@@ -159,9 +159,10 @@ Index: src/third_party/ublock/assets/assets.json
 +		"title": "Jobrowsa filters – Annoyances",
  		"tags": "annoyances",
  		"contentURL": [
- 			"https://raw.githubusercontent.com/imputnet/helium-services/main/filters/helium-annoyances.txt",
  			"assets/helium/annoyances.txt"
-@@ -42,10 +42,10 @@
+ 		]
+ 	},
+@@ -38,9 +38,9 @@
  	"helium-unbreak": {
  		"content": "filters",
  		"group": "default",
@@ -170,7 +171,6 @@ Index: src/third_party/ublock/assets/assets.json
 +		"parent": "Jobrowsa filters",
 +		"title": "Jobrowsa filters – Unbreak",
  		"contentURL": [
- 			"https://raw.githubusercontent.com/imputnet/helium-services/main/filters/helium-unbreak.txt",
  			"assets/helium/unbreak.txt"
  		]
  	},
