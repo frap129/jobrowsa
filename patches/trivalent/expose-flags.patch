@@ -42,7 +42,7 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
  #if !BUILDFLAG(IS_ANDROID)
  const FeatureEntry::Choice kIwaKeyDistributionComponentExpCohortChoices[] = {
      {flags_ui::kGenericExperimentChoiceDisabled, "", ""},
-@@ -4874,11 +4896,84 @@ const FeatureEntry::FeatureVariation kToolbarGlowUpVariations[] = {
+@@ -4874,11 +4896,87 @@ const FeatureEntry::FeatureVariation kToolbarGlowUpVariations[] = {
  #include "chrome/browser/ungoogled_platform_flag_choices.h"
  #include "chrome/browser/existing_switch_flag_choices.h"
  const FeatureEntry kFeatureEntries[] = {
@@ -105,11 +105,14 @@ diff --git a/chrome/browser/about_flags.cc b/chrome/browser/about_flags.cc
 +     "audio input and output. Disabled by default. This feature is exposed "
 +     "by Trivalent.", kOsLinux,
 +     FEATURE_VALUE_TYPE(features::kAudioServiceSandbox)},
-+    {"gpu-sandbox-autoconfig", "Enable GPU Sandbox Auto-Configuration",
++    {"gpu-sandbox-linux", "GPU Sandbox Auto-Configuration",
 +     "Enables the GPU sandbox if your system supports it, this depends on "
 +     "your graphics card, whether Vulkan is in use, or if X11 is used for "
-+     "windowing. This flag is provided by Trivalent.",
-+     kOsLinux, SINGLE_VALUE_TYPE("enable-gpu-sandbox-linux")},
++     "windowing. You can check if the sandbox is enabled on your system in "
++     "chrome://gpu. If you experience issues with anything graphical, video "
++     "decoding/encoding, or a notable loss in performance, try disabling "
++     "this flag. This flag is provided by Trivalent.", kOsLinux,
++     SINGLE_DISABLE_VALUE_TYPE("disable-gpu-sandbox-linux")},
 +    {"gpu-sandbox-test", "Force GPU Sandbox For Testing",
 +     "Enables the GPU sandbox. WARNING: This is HIGHLY experimental and "
 +     "can disable hardware acceleration or cause crashes. It is for "

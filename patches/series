@@ -135,5 +135,3 @@ jobrowsa/linux/windows-identity-platform-ua.patch
 jobrowsa/core/download-bubble-state-accessor.patch
 
 trivalent/ugc/add-flag-to-scope-omnibox-autocomplete.patch
-
-trivalent/fixes/add-logging-headers-to-hwdec-sandbox.patch

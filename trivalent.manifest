@@ -1,10 +1,10 @@
 # trivalent.manifest - provenance for vendored secureblue/Trivalent patches
 # header: pinned upstream snapshot commit
 # entries: <upstream-path> <upstream-blob-sha> <disposition: pristine|adapted|dropped>
-trivalent-snapshot 4908be2c6d0e345f848c9f02539ed9996c4aa696
+trivalent-snapshot 5ef9585e2f39ece22b4ed7a2d88fcf1ca7e2b16f
 patches/third_party/vanadium/modified-block-playing-protected-media-by-default.patch 1495e5911c8f4b1cd628768d918a7a9de6448d84 adapted
 patches/third_party/vanadium/modified-disable-seed-based-field-trials.patch b211f74098d85695c7f2c281392a1ba3cef6092c adapted
-patches/trivalent/add-dark-mode-toolbar-toggle.patch 0add62d3704a5e1159c4168128426c6f2cbb82c4 adapted
+patches/trivalent/add-dark-mode-toolbar-toggle.patch c94cb067d33ba746c057344c8c2a7486388b41e4 adapted
 patches/trivalent/add-feature-to-toggle-middlemouse-copypaste.patch 2fc18a31b15ae28725a7f2895ed036908fcd0c3f adapted
 patches/trivalent/add-hide-profile-icon-feature.patch 71e163cebd200be05bdbec274275eb65a2b458af adapted
 patches/trivalent/add-incognito-prefs.patch cbcd51ceed473612926828a158be922d780b04ae adapted
@@ -12,18 +12,18 @@ patches/trivalent/dark-mode-skip-images-by-default.patch f00ed9236a08c8be9e309f4
 patches/trivalent/disable-background-mode-by-default.patch 7f9ea257ad9927b0e0427b027abb5af2411f7337 dropped
 patches/trivalent/disable-disk-cache.patch d5d47901184e7eb89c540b044d6b36e0a3eac5f5 pristine
 patches/trivalent/disable-infobar-for-builds-without-api-key.patch 54c61ce030517f163042e5cdfdd78761cabf6f73 dropped
-patches/trivalent/disable-secondary-browser-features-by-default.patch 530de26bb35e032537196b344b3a06fcc5b05545 adapted
+patches/trivalent/disable-secondary-browser-features-by-default.patch b161d93f6118a428402f97c5c96884d84b3f1e61 adapted
 patches/trivalent/disable-variations.patch d5e929b185eb7c0a15cb8f404a555ddc3fb44894 adapted
 patches/trivalent/dns-providers.patch c48b47ce436e4325da8d8db0dcf838a2237a011a adapted
 patches/trivalent/enable-parallel-downloading-by-default.patch 8c6bd7a3bf3bab5e80de4f7386868dff88be9da9 dropped
-patches/trivalent/expose-flags.patch fcd5ad2df4c7e00604820404ba80f993ad9dc4d1 adapted
+patches/trivalent/expose-flags.patch 2ec3bd9b8ab50290cc091ae525110aeb116f932e adapted
 patches/trivalent/force-disable-safe-browsing.patch 19fab52be1c35cbd9db9426a931569cf23e39a75 adapted
 patches/trivalent/force-third-party-ntp.patch bdb0036ecb4139949cbfed32292b99fc27352cc0 adapted
 patches/trivalent/hide-ui-popup-text.patch 65ba4c73c86ea5772cc78cc74daf173198465471 pristine
 patches/trivalent/increase-style-filter-limits.patch 4d49695c2be06efb7c81ad79ede25f89d0f3e171 pristine
 patches/trivalent/privacy/add-cross-origin-referrer-clearing-feature.patch 890609676178305b0a13c2474dc6a0e1f3f32c54 adapted
 patches/trivalent/privacy/clear-windowname-property-across-contexts.patch 2e944d90a2b599e0ddbb5d9c564c234c0ac33da0 pristine
-patches/trivalent/privacy/disable-ai-features-and-components-by-default.patch c884fcac94f2f381bcffdceae7e813815a2b331f adapted
+patches/trivalent/privacy/disable-ai-features-and-components-by-default.patch aa53d01da5b2180e2c5b8ea09482582ef6c30292 adapted
 patches/trivalent/privacy/disable-gcm.patch 561356859ab1b31c9106300b3848a0fbfc1e84b5 dropped
 patches/trivalent/privacy/disable-lens.patch e6bab5e94e95b029cd5fc266afba78502821adf0 pristine
 patches/trivalent/privacy/disable-metrics-reporting.patch f851e13818c0e363da34835ad4579df627d799bf pristine
@@ -57,7 +57,7 @@ patches/trivalent/show-full-urls-by-default.patch c97bb8f8a8ea6a2bafd1df4408b5cf
 patches/trivalent/translations/en-GB.patch d896e1fef8b7c2ed5d9d3777bdcec03d7d36132e pristine
 patches/trivalent/ui/add-license-info.patch 73189fa2dd7ea2fd5289a3010e57169543e57a93 adapted
 patches/trivalent/ui/add-new-prefs.patch c2ea1e7b7b42981aee768890f2dbfa9a1126f0bf adapted
-patches/trivalent/ui/adjust-prefs-text.patch 55566d874942d54e55a6012ef3d8871b186b512b adapted
+patches/trivalent/ui/adjust-prefs-text.patch 953294ad6b580efefa28b38747cac19b03ac0e7c adapted
 patches/trivalent/ui/adjust-security-and-privacy-page.patch 4f95da188c77819e60cc60b9814c0973bdba3699 adapted
 patches/trivalent/ui/hide-privacy-intrusive-prefs.patch 22c6757849a35c965ac4c85b03425771fd330e53 adapted
 patches/trivalent/ui/hide-useless-prefs.patch e119ccc010e192588cd23ee53b2a33c4a28e404c adapted
@@ -67,13 +67,12 @@ patches/trivalent/linux/classic-theme-by-default.patch ab2e0c5d4c0951c161f65504e
 patches/trivalent/linux/configure-gpu-features.patch 5853b94ed9c712dd4e1575cd6422f03a6bf5827b adapted
 patches/trivalent/linux/disable-global-shortcuts-portal.patch 884a9a23e82f2abd13716895e64367002d999f0f pristine
 patches/trivalent/linux/fix-singleton-hostname.patch 7267c14a519d6598cfca466d415efc02ce74f8d9 pristine
-patches/trivalent/linux/linux-gpu-sandbox.patch 4b77a8562edb60d8ea06f298e7804487a9041d4d pristine
+patches/trivalent/linux/linux-gpu-sandbox.patch 53f5ad5f882ceffba14b1762c8ae20f76f3c6ee0 pristine
 patches/trivalent/fixes/remove-sysroot-dependency.patch ebb64d036df9a4e8ae6c4f08ecede72db5af1db3 dropped
 patches/trivalent/fixes/use-cwd-for-gclient-path.patch 14b095e95225a4c041af27dabb9a3fbd891b66c8 dropped
 patches/trivalent/ugc/add-flag-to-scope-omnibox-autocomplete.patch 437047915b2efb76081447611c3066e3d3eb2f99 adapted
 patches/trivalent/security/disable-webgpu.patch d77f6058fd126733e53af3d9fcd650a78c6f37e7 pristine
 patches/trivalent/ugc/trivalent-faq-page.patch d324cad7022029a0058b4cc0965edba96de4423e dropped
-patches/trivalent/fixes/add-logging-headers-to-hwdec-sandbox.patch c1a31898864e0d4cdc2aa64be3f93b218a5d8995 pristine
 patches/third_party/vanadium/0233-Enable-HSTS-upgrades-for-top-level-navigation-only-b.patch 2587e4cfd6f47ca994d31df7c59d67597e0ff772 pristine
 patches/third_party/vanadium/0166-Use-local-list-of-supported-languages-for-Language-s.patch b46fdedaa9dc8aae3cf583c9f546a19d6ac8e48f pristine
 patches/third_party/vanadium/0103-stub-out-the-battery-status-API.patch 99eeb72b893e5a6ed36f58f40c577767c911ce57 pristine
