@@ -276,24 +276,23 @@ Index: src/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_con
 ===================================================================
 --- src.orig/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ src/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -14,6 +14,7 @@
-
+@@ -19,5 +19,6 @@
  #include "base/check.h"
  #include "base/check_op.h"
 +#include "base/feature_list.h"
  #include "base/location.h"
  #include "base/memory/scoped_refptr.h"
  #include "base/memory/weak_ptr.h"
-@@ -47,6 +49,8 @@
+@@ -64,6 +65,8 @@
+ #include "third_party/blink/renderer/core/dom/node.h"
  #include "third_party/blink/renderer/core/frame/web_feature.h"
- #include "third_party/blink/renderer/core/geometry/dom_matrix.h"
  #include "third_party/blink/renderer/core/helium_noise/canvas_noising_helper.h"
 +#include "third_party/blink/renderer/core/helium_noise/helium_noise_profile.h"
 +#include "third_party/blink/renderer/core/helium_noise/text_policy.h"
  #include "third_party/blink/renderer/core/html/canvas/canvas_font_cache.h"
  #include "third_party/blink/renderer/core/html/canvas/canvas_performance_monitor.h"
  #include "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h"
-@@ -1160,15 +1164,19 @@ TextMetrics* BaseRenderingContext2D::mea
+@@ -1646,15 +1649,19 @@ TextMetrics* BaseRenderingContext2D::mea
        font, direction, state.GetTextBaseline(), state.GetTextAlign(), text,
        host->GetPlainTextPainter());
 

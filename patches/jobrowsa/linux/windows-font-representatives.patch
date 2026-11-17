@@ -330,7 +330,7 @@
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_LINUX_FONT_COHORT_LINUX_H_
 --- a/third_party/blink/renderer/platform/BUILD.gn
 +++ b/third_party/blink/renderer/platform/BUILD.gn
-@@ -661,6 +661,8 @@
+@@ -715,6 +715,8 @@
      "fonts/font_baseline.h",
      "fonts/font_cache.cc",
      "fonts/font_cache.h",
@@ -338,7 +338,7 @@
 +    "fonts/font_cohort_runtime.h",
      "fonts/font_cache_client.h",
      "fonts/font_cache_key.h",
-     "fonts/font_custom_platform_data.cc",
+     "fonts/font_custom_platform_data.h",
 --- /dev/null
 +++ b/third_party/blink/renderer/platform/fonts/font_cohort_runtime.cc
 @@ -0,0 +1,85 @@

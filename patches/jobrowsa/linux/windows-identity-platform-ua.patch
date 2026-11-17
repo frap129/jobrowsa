@@ -56,13 +56,7 @@ change is needed there.
  #include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
  
  #if BUILDFLAG(IS_WIN)
-@@ -208,9 +209,24 @@
-                                additional_brand_version);
- }
- 
--// Internal function to handle return the full or "reduced" user agent string,
--// depending on the Reduce User-Agent reduction phase features.
--std::string GetUserAgentInternal() {
+@@ -442,20 +443,51 @@
 +#if BUILDFLAG(IS_LINUX)
 +// The pinned Windows 11 x86_64 identity that replaces platform-derived
 +// fields when the shared Windows-identity gate is on. The platform version
@@ -84,7 +78,11 @@ change is needed there.
    std::string product = GetProductAndVersion();
    if (base::CommandLine::ForCurrentProcess()->HasSwitch(kHeadless)) {
      product.insert(0, "Headless");
-@@ -222,10 +238,23 @@
+   }
+
+ #if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
+   if (base::CommandLine::ForCurrentProcess()->HasSwitch(kUseMobileUserAgent)) {
+     product += " Mobile";
    }
  #endif
  
@@ -99,17 +97,19 @@ change is needed there.
 -             : BuildUserAgentFromProduct(product);
 +             ? BuildUnifiedPlatformUserAgentFromProduct(GetUserAgentProduct())
 +             : BuildUserAgentFromProduct(GetUserAgentProduct());
-+}
-+
+ }
+
 +#if BUILDFLAG(IS_LINUX)
 +std::string GetWindowsIdentityUserAgent() {
 +  return BuildUserAgentFromOSAndProduct(kWindowsIdentityUnifiedPlatform,
 +                                        GetUserAgentProduct());
- }
++}
 +#endif
++
+ }  // namespace
  
- // Generate random order list based on the input size and seed.
- // Manually implement a stable permutation shuffle since STL random number
+ std::string GetProductAndVersion() {
+   return base::FeatureList::IsEnabled(
 @@ -465,6 +494,14 @@
      return custom_ua.value();
    }

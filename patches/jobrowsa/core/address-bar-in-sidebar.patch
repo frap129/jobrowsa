@@ -306,7 +306,7 @@
    // --------------
    // Views that go into the content area below
 
-@@ -301,6 +309,12 @@
+@@ -302,6 +310,12 @@
      return false;
    }
 
@@ -316,10 +316,11 @@
 +    return header_view_->IsPositionInWindowCaption(point_in_header);
 +  }
 +
-   if (IsHitInView(bottom_button_container_, point)) {
+   if (content_area_view_->GetVisible() &&
+       IsHitInView(bottom_button_container_, point)) {
      gfx::Point point_in_child = point;
      views::View::ConvertPointToTarget(this, bottom_button_container_,
-@@ -494,9 +508,13 @@
+@@ -513,7 +527,11 @@
 
  gfx::Size VerticalTabStripRegionView::GetMinimumSize() const {
    auto min_size = BaseTabStripRegionView::GetMinimumSize();
@@ -328,13 +329,13 @@
 +          ? VerticalTabStripHeaderView::kMinimumWidth
 +          : tabs::kVerticalTabStripUncollapsedMinWidth;
    min_size.set_width((state_controller_->IsCollapsed() || IsAnimatingSize())
-                          ? tabs::kVerticalTabStripCollapsedWidth
+                          ? GetVerticalTabStripCollapsedWidth()
 -                         : tabs::kVerticalTabStripUncollapsedMinWidth);
 +                         : min_uncollapsed);
    return min_size;
  }
 
-@@ -507,8 +525,13 @@
+@@ -524,9 +542,14 @@
        BrowserAnimationController::From(browser_view()->browser());
    const auto motion =
        controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip);
@@ -346,10 +347,10 @@
    const int expand_amount =
 -      std::max(0, target_collapse_state_.uncollapsed_width -
 +      std::max(0, target_uncollapsed_width -
-                       tabs::kVerticalTabStripCollapsedWidth);
+                       GetVerticalTabStripCollapsedWidth());
    const double expand_percent =
        *controller->GetCurrentValue(TabStripAnimations::kVerticalTabStrip,
-@@ -717,12 +740,19 @@
+@@ -740,11 +763,18 @@
    }
 
    tabs::VerticalTabStripState new_state;
@@ -370,8 +371,10 @@
 -        std::clamp(proposed_width, tabs::kVerticalTabStripUncollapsedMinWidth,
 +        std::clamp(proposed_width, min_uncollapsed,
                     tabs::kVerticalTabStripUncollapsedMaxWidth);
-     if (std::abs(new_state.uncollapsed_width -
-                  tabs::kVerticalTabStripDefaultUncollapsedWidth) <
+     const int default_uncollapsed_width =
+         GetVerticalTabStripDefaultUncollapsedWidth();
+     if (std::abs(new_state.uncollapsed_width - default_uncollapsed_width) <
+         kSnapDistance) {
 @@ -917,6 +947,10 @@
    // the collapsing state.
    bool collapsed = state != tabs::VerticalTabStripCollapseState::kExpanded;

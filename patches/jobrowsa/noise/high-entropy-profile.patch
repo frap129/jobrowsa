@@ -483,46 +483,6 @@ Index: src/third_party/blink/renderer/core/page/page.h
    // This provider is used when forced color emulation is enabled via DevTools,
    // overriding the light, dark or forced colors color providers.
    std::unique_ptr<ui::ColorProvider> emulated_forced_colors_provider_;
-Index: src/third_party/blink/renderer/core/workers/dedicated_worker.cc
-===================================================================
---- src.orig/third_party/blink/renderer/core/workers/dedicated_worker.cc
-+++ src/third_party/blink/renderer/core/workers/dedicated_worker.cc
-@@ -624,6 +624,7 @@
-   // global scopes support Document-Policy violation reporting.
-
-   params->dedicated_worker_script_initiator_url = worker_script_initiator_url_;
-+  params->noise_tokens = execution_context->GetHeliumNoiseTokens();
-   return params;
- }
-
-Index: src/third_party/blink/renderer/core/workers/global_scope_creation_params.h
-===================================================================
---- src.orig/third_party/blink/renderer/core/workers/global_scope_creation_params.h
-+++ src/third_party/blink/renderer/core/workers/global_scope_creation_params.h
-@@ -272,6 +272,11 @@
-   // Shared and service worker scripts have no ResourceTiming entry.
-   KURL dedicated_worker_script_initiator_url;
-
-+  // Noise tokens inherited from the creator context. Only set for dedicated
-+  // workers; empty for all other worker/worklet types. Snapshotted at worker
-+  // start; later creator token updates are not propagated.
-+  HeliumNoiseTokenMap noise_tokens;
-+
-   // The parent ExecutionContext's Storage Access API status.
-   const net::StorageAccessApiStatus parent_storage_access_api_status;
-
-Index: src/third_party/blink/renderer/core/workers/worker_global_scope.cc
-===================================================================
---- src.orig/third_party/blink/renderer/core/workers/worker_global_scope.cc
-+++ src/third_party/blink/renderer/core/workers/worker_global_scope.cc
-@@ -746,6 +746,7 @@ WorkerGlobalScope::WorkerGlobalScope(
-   SetOutsideContentSecurityPolicies(
-       std::move(creation_params->outside_content_security_policies));
-   SetWorkerSettings(std::move(creation_params->worker_settings));
-+  SetHeliumNoiseTokens(creation_params->noise_tokens);
-
-   // TODO(sammc): Require a valid |creation_params->browser_interface_broker|
-   // once all worker types provide a valid
 Index: src/chrome/browser/helium_flag_choices.h
 ===================================================================
 --- src.orig/chrome/browser/helium_flag_choices.h

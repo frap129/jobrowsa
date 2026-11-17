@@ -27,15 +27,12 @@ Index: src/chrome/app/chrome_main_delegate.cc
 ===================================================================
 --- src.orig/chrome/app/chrome_main_delegate.cc
 +++ src/chrome/app/chrome_main_delegate.cc
-@@ -379,7 +379,7 @@ bool HandleVersionSwitches(const base::C
- 
-   if (command_line.HasSwitch(switches::kVersion)) {
-     UNSAFE_TODO(printf(
--        "%s %s (Chromium %s)\n", version_info::GetProductName().data(),
-+        "%s %s (Jobrowsa %s)\n", version_info::GetProductName().data(),
-         version_info::GetHeliumVersionNumber().data(),
-         version_info::GetVersionNumber().data()));
-     return true;
+@@ -442,4 +442,4 @@ bool HandleVersionSwitches(const base::C
+-    UNSAFE_TODO(printf("%s %s (Chromium %s)\n", PRODUCT_FULLNAME_STRING,
++    UNSAFE_TODO(printf("%s %s (Jobrowsa %s)\n", PRODUCT_FULLNAME_STRING,
+                        version_info::GetHeliumVersionNumber().data(),
+                        CHROME_VERSION_STRING));
+   }
 Index: src/chrome/browser/helium_flag_entries.h
 ===================================================================
 --- src.orig/chrome/browser/helium_flag_entries.h
@@ -98,15 +95,18 @@ Index: src/components/helium_services/schema.cc
 ===================================================================
 --- src.orig/components/helium_services/schema.cc
 +++ src/components/helium_services/schema.cc
-@@ -30,7 +30,7 @@ ServicesChangelog& GetChangelog() {
+@@ -30,9 +30,9 @@ ServicesChangelog& GetChangelog() {
            {
              1,
              "Automatic component updates are now available. They're managed by the same toggle that enables automatic browser updates.\n"
 -            "From now on, you'll be notified about major changes to Helium services. Even though these notifications are extremely rare, you can choose to ignore them and accept all future changes automatically."
 +            "From now on, you'll be notified about major changes to Jobrowsa services. Even though these notifications are extremely rare, you can choose to ignore them and accept all future changes automatically."
            }
-       });
- 
+           // TODO: before enabling kHeliumWebPush by default, add this entry,
+           // bump kHeliumCurrentSchemaVersion to 2 and require
+           // HasAcceptedSchema(prefs, 2) in ShouldAccessPushService().
+           // {
+
 Index: src/components/webui/chrome_urls/resources/app.html.ts
 ===================================================================
 --- src.orig/components/webui/chrome_urls/resources/app.html.ts
@@ -149,7 +149,7 @@ Index: src/third_party/ublock/assets/assets.json
 ===================================================================
 --- src.orig/third_party/ublock/assets/assets.json
 +++ src/third_party/ublock/assets/assets.json
-@@ -28,8 +28,8 @@
+@@ -31,9 +31,9 @@
  	"helium-annoyances": {
  		"content": "filters",
  		"group": "default",
@@ -159,8 +159,9 @@ Index: src/third_party/ublock/assets/assets.json
 +		"title": "Jobrowsa filters – Annoyances",
  		"tags": "annoyances",
  		"contentURL": [
+ 			"https://raw.githubusercontent.com/imputnet/helium-services/main/filters/helium-annoyances.txt",
  			"assets/helium/annoyances.txt"
-@@ -38,8 +38,8 @@
+@@ -42,10 +42,10 @@
  	"helium-unbreak": {
  		"content": "filters",
  		"group": "default",
@@ -169,5 +170,7 @@ Index: src/third_party/ublock/assets/assets.json
 +		"parent": "Jobrowsa filters",
 +		"title": "Jobrowsa filters – Unbreak",
  		"contentURL": [
+ 			"https://raw.githubusercontent.com/imputnet/helium-services/main/filters/helium-unbreak.txt",
  			"assets/helium/unbreak.txt"
  		]
+ 	},
