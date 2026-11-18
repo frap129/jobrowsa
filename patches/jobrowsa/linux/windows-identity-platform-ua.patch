@@ -56,7 +56,10 @@ change is needed there.
  #include "third_party/blink/public/common/user_agent/user_agent_metadata.h"
  
  #if BUILDFLAG(IS_WIN)
-@@ -442,20 +443,51 @@
+@@ -442,23 +443,51 @@
+-// Internal function to handle return the full or "reduced" user agent string,
+-// depending on the Reduce User-Agent reduction phase features.
+-std::string GetUserAgentInternal() {
 +#if BUILDFLAG(IS_LINUX)
 +// The pinned Windows 11 x86_64 identity that replaces platform-derived
 +// fields when the shared Windows-identity gate is on. The platform version
