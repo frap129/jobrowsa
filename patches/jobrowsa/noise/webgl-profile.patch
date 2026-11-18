@@ -395,7 +395,7 @@ Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy.
 +#include "base/containers/flat_map.h"
 +#include "base/containers/span.h"
 +#include "third_party/blink/renderer/core/core_export.h"
-+#include "third_party/khronos/GLES3/gl3.h"
++#include "third_party/angle/include/GLES3/gl3.h"
 +
 +namespace blink {
 +namespace helium_noise {

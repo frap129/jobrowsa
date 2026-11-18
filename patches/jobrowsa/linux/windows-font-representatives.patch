@@ -406,7 +406,7 @@
 +  if (!IsActive()) {
 +    return nullptr;
 +  }
-+  if (Character::IsEmoji(c) || Character::IsEmojiIncludingReserved(c)) {
++  if (unicode::IsEmoji(c) || unicode::IsEmojiIncludingReserved(c)) {
 +    return kEmojiCanonical;
 +  }
 +  UErrorCode err = U_ZERO_ERROR;
@@ -419,7 +419,7 @@
 +    }
 +  }
 +  // Compatibility ideographs can report USCRIPT_COMMON.
-+  if (script == USCRIPT_COMMON && Character::IsIdeographic(c)) {
++  if (script == USCRIPT_COMMON && unicode::IsIdeographic(c)) {
 +    return kCjkCanonical;
 +  }
 +  return nullptr;
