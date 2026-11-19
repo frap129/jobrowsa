@@ -284,7 +284,7 @@
    raw_ptr<views::ResizeArea> resize_area_ = nullptr;
 --- a/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
 +++ b/chrome/browser/ui/views/frame/vertical_tab_strip_region_view.cc
-@@ -55,6 +55,7 @@
+@@ -56,6 +56,7 @@
  #include "chrome/browser/ui/views/tabs/shared/drop_arrow.h"
  #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_bottom_container.h"
  #include "chrome/browser/ui/views/tabs/vertical/vertical_tab_strip_focus_swipe_controller.h"
@@ -292,7 +292,7 @@
  #include "chrome/browser/ui/web_applications/app_browser_controller.h"
  #include "chrome/grit/generated_resources.h"
  #include "components/tabs/public/tab_group.h"
-@@ -153,6 +154,13 @@
+@@ -154,6 +155,13 @@
    content_area_view_->SetPaintToLayer();
    content_area_view_->layer()->SetFillsBoundsOpaquely(false);
 
@@ -319,8 +319,7 @@
    if (content_area_view_->GetVisible() &&
        IsHitInView(bottom_button_container_, point)) {
      gfx::Point point_in_child = point;
-     views::View::ConvertPointToTarget(this, bottom_button_container_,
-@@ -513,7 +527,11 @@
+@@ -512,9 +526,13 @@
 
  gfx::Size VerticalTabStripRegionView::GetMinimumSize() const {
    auto min_size = BaseTabStripRegionView::GetMinimumSize();
@@ -335,7 +334,7 @@
    return min_size;
  }
 
-@@ -524,9 +542,14 @@
+@@ -525,8 +543,13 @@
        BrowserAnimationController::From(browser_view()->browser());
    const auto motion =
        controller->GetCurrentMotion(TabStripAnimations::kVerticalTabStrip);
@@ -350,7 +349,7 @@
                        GetVerticalTabStripCollapsedWidth());
    const double expand_percent =
        *controller->GetCurrentValue(TabStripAnimations::kVerticalTabStrip,
-@@ -740,11 +763,18 @@
+@@ -738,12 +761,19 @@
    }
 
    tabs::VerticalTabStripState new_state;
@@ -373,9 +372,7 @@
                     tabs::kVerticalTabStripUncollapsedMaxWidth);
      const int default_uncollapsed_width =
          GetVerticalTabStripDefaultUncollapsedWidth();
-     if (std::abs(new_state.uncollapsed_width - default_uncollapsed_width) <
-         kSnapDistance) {
-@@ -917,6 +947,10 @@
+@@ -937,6 +967,10 @@
    // the collapsing state.
    bool collapsed = state != tabs::VerticalTabStripCollapseState::kExpanded;
 
@@ -386,7 +383,7 @@
    UpdateResizeAreaVisibility();
 
    resize_area_width_ = collapsed ? kCollapsedResizeAreaWidth : kResizeAreaWidth;
-@@ -1235,5 +1269,9 @@
+@@ -1256,5 +1290,9 @@
    }
  }
 
