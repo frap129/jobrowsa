@@ -15,23 +15,24 @@ Index: src/content/browser/helium_noise/noise_token_data.cc
 ===================================================================
 --- src.orig/content/browser/helium_noise/noise_token_data.cc
 +++ src/content/browser/helium_noise/noise_token_data.cc
-@@ -61,6 +61,8 @@ HeliumNoiseTokenData::HeliumNoiseTokenDa
-       blink::HeliumNoiseToken(base::RandUint64());
-   session_tokens_[blink::HeliumNoiseFeature::kHardware] =
-       blink::HeliumNoiseToken(base::RandUint64());
-+  session_tokens_[blink::HeliumNoiseFeature::kHighEntropy] =
-+      blink::HeliumNoiseToken(base::RandUint64());
- }
+@@ -92,6 +92,8 @@
+         blink::HeliumNoiseToken(base::RandUint64());
+     it->second[blink::HeliumNoiseFeature::kHardware] =
+         blink::HeliumNoiseToken(base::RandUint64());
++    it->second[blink::HeliumNoiseFeature::kHighEntropy] =
++        blink::HeliumNoiseToken(base::RandUint64());
+   }
 
- // static
+   return it->second;
 Index: src/third_party/blink/common/features.cc
 ===================================================================
 --- src.orig/third_party/blink/common/features.cc
 +++ src/third_party/blink/common/features.cc
-@@ -63,6 +63,18 @@ BASE_FEATURE(kHeliumNoiseAudio,
+@@ -66,6 +66,18 @@
+
  // navigator.hardwareConcurrency noising for fingerprint protection.
  BASE_FEATURE(kHeliumNoiseCpuCores, base::FEATURE_ENABLED_BY_DEFAULT);
-
++
 +// Coordinated WebGL protection for fingerprinting protection.
 +BASE_FEATURE(kHeliumNoiseWebGL, base::FEATURE_ENABLED_BY_DEFAULT);
 +
@@ -43,15 +44,14 @@ Index: src/third_party/blink/common/features.cc
 +
 +// Coordinated display geometry protection for fingerprinting protection.
 +BASE_FEATURE(kHeliumNoiseDisplay, base::FEATURE_ENABLED_BY_DEFAULT);
-+
+
  // Controls whether to include information about the page's open popup in
  // AIPageContent.
- BASE_FEATURE(kAIPageContentIncludePopupWindows,
 Index: src/third_party/blink/public/common/features.h
 ===================================================================
 --- src.orig/third_party/blink/public/common/features.h
 +++ src/third_party/blink/public/common/features.h
-@@ -46,6 +46,10 @@ BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE
+@@ -50,6 +50,10 @@
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kHeliumNoiseCanvas);
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kHeliumNoiseAudio);
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kHeliumNoiseCpuCores);
@@ -66,7 +66,7 @@ Index: src/third_party/blink/public/common/helium_noise/noise_token.h
 ===================================================================
 --- src.orig/third_party/blink/public/common/helium_noise/noise_token.h
 +++ src/third_party/blink/public/common/helium_noise/noise_token.h
-@@ -24,6 +24,7 @@ enum class HeliumNoiseFeature {
+@@ -24,6 +24,7 @@
    kCanvas,
    kAudio,
    kHardware,
@@ -78,7 +78,7 @@ Index: src/third_party/blink/public/common/helium_noise/noise_token_mojom_traits
 ===================================================================
 --- src.orig/third_party/blink/public/common/helium_noise/noise_token_mojom_traits.h
 +++ src/third_party/blink/public/common/helium_noise/noise_token_mojom_traits.h
-@@ -32,6 +32,8 @@ struct BLINK_COMMON_EXPORT
+@@ -32,6 +32,8 @@
          return blink::mojom::HeliumNoiseFeature::kAudio;
        case blink::HeliumNoiseFeature::kHardware:
          return blink::mojom::HeliumNoiseFeature::kHardware;
@@ -87,7 +87,7 @@ Index: src/third_party/blink/public/common/helium_noise/noise_token_mojom_traits
      }
      NOTREACHED();
    }
-@@ -45,6 +47,8 @@ struct BLINK_COMMON_EXPORT
+@@ -45,6 +47,8 @@
          return blink::HeliumNoiseFeature::kAudio;
        case blink::mojom::HeliumNoiseFeature::kHardware:
          return blink::HeliumNoiseFeature::kHardware;
@@ -100,7 +100,7 @@ Index: src/third_party/blink/public/mojom/helium_noise/noise_token.mojom
 ===================================================================
 --- src.orig/third_party/blink/public/mojom/helium_noise/noise_token.mojom
 +++ src/third_party/blink/public/mojom/helium_noise/noise_token.mojom
-@@ -9,6 +9,7 @@ enum HeliumNoiseFeature {
+@@ -9,6 +9,7 @@
    kCanvas,
    kAudio,
    kHardware,
@@ -112,7 +112,7 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.c
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/execution_context/execution_context.cc
 +++ src/third_party/blink/renderer/core/execution_context/execution_context.cc
-@@ -49,6 +49,7 @@
+@@ -50,6 +50,7 @@
  #include "third_party/blink/renderer/core/frame/integrity_policy.h"
  #include "third_party/blink/renderer/core/frame/local_dom_window.h"
  #include "third_party/blink/renderer/core/frame/web_feature.h"
@@ -120,7 +120,7 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.c
  #include "third_party/blink/renderer/core/inspector/console_message.h"
  #include "third_party/blink/renderer/core/inspector/inspector_audits_issue.h"
  #include "third_party/blink/renderer/core/loader/document_loader.h"
-@@ -553,6 +554,7 @@ void ExecutionContext::Trace(Visitor* vi
+@@ -558,6 +559,7 @@
    visitor->Trace(origin_trial_context_);
    visitor->Trace(content_security_policy_);
    visitor->Trace(runtime_feature_state_override_context_);
@@ -132,7 +132,7 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/execution_context/execution_context.h
 +++ src/third_party/blink/renderer/core/execution_context/execution_context.h
-@@ -99,6 +99,10 @@ class ScriptState;
+@@ -103,6 +103,10 @@
  class ScriptWrappable;
  class TrustedTypePolicyFactory;
 
@@ -143,7 +143,7 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.h
  enum ReasonForCallingCanExecuteScripts {
    kAboutToExecuteScript,
    kNotAboutToExecuteScript
-@@ -475,7 +479,7 @@ class CORE_EXPORT ExecutionContext : pub
+@@ -499,7 +503,7 @@
      return net::StorageAccessApiStatus::kNone;
    }
 
@@ -152,7 +152,7 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.h
      return noise_tokens_;
    }
 
-@@ -488,10 +492,23 @@ class CORE_EXPORT ExecutionContext : pub
+@@ -512,8 +516,21 @@
      return noise_tokens_.at(feature);
    }
 
@@ -163,8 +163,8 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.h
 +    }
 +    helium_noise_profile_ = nullptr;
      noise_tokens_ = tokens;
-   }
-
++  }
++
 +  virtual helium_noise::HeliumNoiseProfile* GetHeliumNoiseProfile() const {
 +    return helium_noise_profile_;
 +  }
@@ -172,12 +172,10 @@ Index: src/third_party/blink/renderer/core/execution_context/execution_context.h
 +  virtual void SetHeliumNoiseProfile(
 +      helium_noise::HeliumNoiseProfile* profile) {
 +    helium_noise_profile_ = profile;
-+  }
-+
-   const std::optional<NoiseToken>& CanvasNoiseToken() const {
-     return canvas_noise_token_;
    }
-@@ -582,6 +599,10 @@ class CORE_EXPORT ExecutionContext : pub
+
+   const std::optional<NoiseToken>& CanvasNoiseToken() const {
+@@ -608,6 +625,10 @@
 
    HeliumNoiseTokenMap noise_tokens_;
 
@@ -192,7 +190,7 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/frame/local_dom_window.cc
 +++ src/third_party/blink/renderer/core/frame/local_dom_window.cc
-@@ -2825,6 +2825,38 @@ net::StorageAccessApiStatus LocalDOMWind
+@@ -2816,6 +2816,38 @@
    return storage_access_api_status_;
  }
 
@@ -235,20 +233,20 @@ Index: src/third_party/blink/renderer/core/frame/local_dom_window.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/frame/local_dom_window.h
 +++ src/third_party/blink/renderer/core/frame/local_dom_window.h
-@@ -64,6 +64,10 @@
+@@ -63,6 +63,10 @@
+ #include "third_party/blink/renderer/platform/wtf/forward.h"
 
  namespace blink {
-
++
 +namespace helium_noise {
 +class HeliumNoiseProfile;
 +}  // namespace helium_noise
-+
+
  class BarProp;
  class CSSStyleDeclaration;
- class CustomElementRegistry;
-@@ -224,6 +228,10 @@ class CORE_EXPORT LocalDOMWindow final :
+@@ -224,6 +228,10 @@
+       // current JS file would be used as source_file instead.
        const String& source_file = g_empty_string) const final;
-   void SetIsInBackForwardCache(bool) final;
    net::StorageAccessApiStatus GetStorageAccessApiStatus() const final;
 +  const HeliumNoiseTokenMap& GetHeliumNoiseTokens() const final;
 +  void SetHeliumNoiseTokens(const HeliumNoiseTokenMap& tokens) final;
@@ -261,7 +259,7 @@ Index: src/third_party/blink/renderer/core/helium_noise/helium_noise_hash.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/helium_noise_hash.cc
 +++ src/third_party/blink/renderer/core/helium_noise/helium_noise_hash.cc
-@@ -44,4 +44,10 @@ int HeliumNoiseHash::GetValueBelow(const
+@@ -44,4 +44,10 @@
    return value;
  }
 
@@ -276,7 +274,7 @@ Index: src/third_party/blink/renderer/core/helium_noise/helium_noise_hash.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/helium_noise_hash.h
 +++ src/third_party/blink/renderer/core/helium_noise/helium_noise_hash.h
-@@ -33,6 +33,10 @@ class CORE_EXPORT HeliumNoiseHash {
+@@ -33,6 +33,10 @@
    // the available bits, use Update().
    int GetValueBelow(const int max_value);
 
@@ -422,7 +420,7 @@ Index: src/third_party/blink/renderer/core/page/page.cc
  #include "third_party/blink/renderer/core/html/media/html_media_element.h"
  #include "third_party/blink/renderer/core/inspector/console_message.h"
  #include "third_party/blink/renderer/core/inspector/console_message_storage.h"
-@@ -1349,6 +1350,7 @@ void Page::Trace(Visitor* visitor) const
+@@ -1360,6 +1361,7 @@
    visitor->Trace(v8_compile_hints_consumer_);
    visitor->Trace(close_task_handler_);
    visitor->Trace(opener_);
@@ -434,7 +432,7 @@ Index: src/third_party/blink/renderer/core/page/page.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/page/page.h
 +++ src/third_party/blink/renderer/core/page/page.h
-@@ -74,6 +74,11 @@ class ColorProvider;
+@@ -74,6 +74,11 @@
  }  // namespace ui
 
  namespace blink {
@@ -446,7 +444,7 @@ Index: src/third_party/blink/renderer/core/page/page.h
  class AutoscrollController;
  class BrowserControls;
  class ChromeClient;
-@@ -192,6 +197,10 @@ class CORE_EXPORT Page final : public Ga
+@@ -195,11 +200,23 @@
    }
 
    void SetHeliumNoiseTokens(const HeliumNoiseTokenMap& noise_tokens) {
@@ -457,22 +455,20 @@ Index: src/third_party/blink/renderer/core/page/page.h
      noise_tokens_ = noise_tokens;
    }
 
-@@ -199,6 +208,14 @@ class CORE_EXPORT Page final : public Ga
+   const HeliumNoiseTokenMap& GetHeliumNoiseTokens() const {
      return noise_tokens_;
-   }
-
++  }
++
 +  helium_noise::HeliumNoiseProfile* GetHeliumNoiseProfile() const {
 +    return helium_noise_profile_;
 +  }
 +
 +  void SetHeliumNoiseProfile(helium_noise::HeliumNoiseProfile* profile) {
 +    helium_noise_profile_ = profile;
-+  }
-+
+   }
+
    void InitialStyleChanged();
-   void UAStyleChanged();
-   void UpdateAcceleratedCompositingSettings();
-@@ -690,6 +707,10 @@ class CORE_EXPORT Page final : public Ga
+@@ -690,6 +707,10 @@
    // Map of noise tokens for fingerprinting protection.
    HeliumNoiseTokenMap noise_tokens_;
 
@@ -487,7 +483,7 @@ Index: src/chrome/browser/helium_flag_choices.h
 ===================================================================
 --- src.orig/chrome/browser/helium_flag_choices.h
 +++ src/chrome/browser/helium_flag_choices.h
-@@ -37,6 +37,11 @@
+@@ -43,6 +43,11 @@
  constexpr const char kHeliumNoiseAudioCommandLine[] = "helium-noise-audio";
  constexpr const char kHeliumNoiseCpuCoresCommandLine[] =
      "helium-noise-hw-concurrency";
@@ -503,7 +499,7 @@ Index: src/chrome/browser/helium_flag_entries.h
 ===================================================================
 --- src.orig/chrome/browser/helium_flag_entries.h
 +++ src/chrome/browser/helium_flag_entries.h
-@@ -48,6 +48,22 @@
+@@ -62,6 +62,22 @@
       "Randomizes the number of cores returned by "
       "`navigator.hardwareConcurrency` in a reasonable range. Helium flag.",
       kOsAll, FEATURE_VALUE_TYPE(blink::features::kHeliumNoiseCpuCores)},
@@ -523,6 +519,6 @@ Index: src/chrome/browser/helium_flag_entries.h
 +     "Helium Noise: Display",
 +     "Enable coordinated display geometry protection.",
 +     kOsAll, FEATURE_VALUE_TYPE(blink::features::kHeliumNoiseDisplay)},
-     // core/network
-     {helium::kDisableEchCommandLine, "Disable Encrypted Client Hello (ECH)",
-      "Disables TLS Encrypted Client Hello, reducing traffic privacy when "
+     {"helium-containers", "Container tabs",
+      "Lets tabs be opened in containers, which keep cookies and other site "
+      "data separate from each other and from regular tabs. Helium flag.",

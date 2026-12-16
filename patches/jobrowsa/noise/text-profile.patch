@@ -87,7 +87,7 @@ Index: src/third_party/blink/renderer/core/dom/document.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/dom/document.h
 +++ src/third_party/blink/renderer/core/dom/document.h
-@@ -573,7 +573,6 @@ class CORE_EXPORT Document : public Cont
+@@ -601,7 +601,6 @@
      has_xml_declaration_ = has_xml_declaration ? 1 : 0;
    }
 
@@ -95,7 +95,7 @@ Index: src/third_party/blink/renderer/core/dom/document.h
    double GetNoiseFactorX();
    double GetNoiseFactorY();
 
-@@ -2900,9 +2899,6 @@ class CORE_EXPORT Document : public Cont
+@@ -2966,9 +2965,6 @@
 
    base::ElapsedTimer start_time_;
 
@@ -109,7 +109,7 @@ Index: src/third_party/blink/renderer/core/dom/document.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/dom/document.cc
 +++ src/third_party/blink/renderer/core/dom/document.cc
-@@ -212,6 +212,8 @@
+@@ -218,6 +218,8 @@
  #include "third_party/blink/renderer/core/fetch/fetch_later_util.h"
  #include "third_party/blink/renderer/core/fragment_directive/fragment_directive.h"
  #include "third_party/blink/renderer/core/fragment_directive/text_fragment_handler.h"
@@ -118,7 +118,7 @@ Index: src/third_party/blink/renderer/core/dom/document.cc
  #include "third_party/blink/renderer/core/frame/csp/content_security_policy.h"
  #include "third_party/blink/renderer/core/frame/dom_visual_viewport.h"
  #include "third_party/blink/renderer/core/frame/event_handler_registry.h"
-@@ -1050,11 +1052,6 @@ Document::Document(const DocumentInit& i
+@@ -1062,11 +1064,6 @@
        data_(MakeGarbageCollected<DocumentData>(GetExecutionContext())) {
    TRACE_EVENT("blink", "Document::Document", perfetto::Flow::FromPointer(this));
    DCHECK(agent_);
@@ -130,7 +130,7 @@ Index: src/third_party/blink/renderer/core/dom/document.cc
    if (base::FeatureList::IsEnabled(features::kDelayAsyncScriptExecution) &&
        features::kDelayAsyncScriptExecutionDelayByDefaultParam.Get()) {
      script_runner_delayer_->Activate();
-@@ -1185,11 +1182,33 @@ const Position Document::PositionAdjuste
+@@ -1197,11 +1194,33 @@
  }
 
  double Document::GetNoiseFactorX() {
@@ -170,7 +170,7 @@ Index: src/third_party/blink/renderer/core/dom/element.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/dom/element.cc
 +++ src/third_party/blink/renderer/core/dom/element.cc
-@@ -3480,9 +3480,7 @@ Vector<gfx::RectF> Element::GetClientRec
+@@ -3573,9 +3573,7 @@
    }
    Vector<gfx::RectF> result;
    for (auto& quad : quads) {
@@ -181,7 +181,7 @@ Index: src/third_party/blink/renderer/core/dom/element.cc
      result.emplace_back(quad.BoundingBox());
    }
    return result;
-@@ -3512,9 +3510,7 @@ gfx::RectF Element::GetBoundingClientRec
+@@ -3605,9 +3603,7 @@
    DCHECK(element_layout_object);
    GetDocument().AdjustRectForScrollAndAbsoluteZoom(result,
                                                     *element_layout_object);
@@ -196,7 +196,7 @@ Index: src/third_party/blink/renderer/core/dom/range.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/dom/range.cc
 +++ src/third_party/blink/renderer/core/dom/range.cc
-@@ -1664,10 +1664,8 @@ DOMRectList* Range::getClientRects() con
+@@ -1668,10 +1668,8 @@
    Vector<gfx::QuadF> quads;
    GetBorderAndTextQuads(quads);
 
@@ -209,7 +209,7 @@ Index: src/third_party/blink/renderer/core/dom/range.cc
    }
 
    return MakeGarbageCollected<DOMRectList>(quads);
-@@ -1678,9 +1676,7 @@ DOMRect* Range::getBoundingClientRect()
+@@ -1682,9 +1680,7 @@
    // impact is understood.
    SyncScrollAttemptHeuristic::DidAccessScrollOffset();
    auto rect = BoundingRect();
@@ -224,7 +224,7 @@ Index: src/third_party/blink/renderer/core/html/canvas/text_metrics.h
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/html/canvas/text_metrics.h
 +++ src/third_party/blink/renderer/core/html/canvas/text_metrics.h
-@@ -112,6 +112,21 @@ class CORE_EXPORT TextMetrics final : pu
+@@ -105,6 +105,21 @@
 
    void Shuffle(const double factor);
 
@@ -244,16 +244,18 @@ Index: src/third_party/blink/renderer/core/html/canvas/text_metrics.h
 +                                            double);
 +
   private:
-   void Update(const Font*,
-               const TextDirection& direction,
+   void InitFromShapedText();
+   void PopulateVerticalMetrics(const SimpleFontData& font_data,
 Index: src/third_party/blink/renderer/core/html/canvas/text_metrics.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/html/canvas/text_metrics.cc
 +++ src/third_party/blink/renderer/core/html/canvas/text_metrics.cc
-@@ -110,6 +110,21 @@ void TextMetrics::Shuffle(const double f
+@@ -132,6 +132,21 @@
+   baselines_->setAlphabetic(baselines_->alphabetic() * factor);
+   baselines_->setHanging(baselines_->hanging() * factor);
    baselines_->setIdeographic(baselines_->ideographic() * factor);
- }
-
++}
++
 +void TextMetrics::Shuffle(double factor_x, double factor_y) {
 +  width_ *= factor_x;
 +  actual_bounding_box_left_ *= factor_x;
@@ -267,23 +269,14 @@ Index: src/third_party/blink/renderer/core/html/canvas/text_metrics.cc
 +  baselines_->setAlphabetic(baselines_->alphabetic() * factor_y);
 +  baselines_->setHanging(baselines_->hanging() * factor_y);
 +  baselines_->setIdeographic(baselines_->ideographic() * factor_y);
-+}
-+
- void TextMetrics::Update(const Font* font,
-                          const TextDirection& direction,
-                          const V8CanvasTextBaseline::Enum baseline,
+ }
+
+ void TextMetrics::PopulateVerticalMetrics(const SimpleFontData& font_data,
 Index: src/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
 +++ src/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_context_2d.cc
-@@ -19,5 +19,6 @@
- #include "base/check.h"
- #include "base/check_op.h"
-+#include "base/feature_list.h"
- #include "base/location.h"
- #include "base/memory/scoped_refptr.h"
- #include "base/memory/weak_ptr.h"
-@@ -64,6 +65,8 @@
+@@ -75,6 +75,8 @@
  #include "third_party/blink/renderer/core/dom/node.h"
  #include "third_party/blink/renderer/core/frame/web_feature.h"
  #include "third_party/blink/renderer/core/helium_noise/canvas_noising_helper.h"
@@ -292,9 +285,9 @@ Index: src/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_con
  #include "third_party/blink/renderer/core/html/canvas/canvas_font_cache.h"
  #include "third_party/blink/renderer/core/html/canvas/canvas_performance_monitor.h"
  #include "third_party/blink/renderer/core/html/canvas/canvas_rendering_context.h"
-@@ -1646,15 +1649,19 @@ TextMetrics* BaseRenderingContext2D::mea
-       font, direction, state.GetTextBaseline(), state.GetTextAlign(), text,
-       host->GetPlainTextPainter());
+@@ -2263,15 +2265,19 @@
+ TextMetrics* BaseRenderingContext2D::measureText(const String& text) {
+   TextMetrics* text_metrics = MakeGarbageCollected<TextMetrics>(*shapeText(text));
 
 -  // Scale text metrics if enabled
 -  if (RuntimeEnabledFeatures::FingerprintingCanvasMeasureTextNoiseEnabled()) {
@@ -303,7 +296,7 @@ Index: src/third_party/blink/renderer/modules/canvas/canvas2d/base_rendering_con
 -        if (window->GetFrame() && window->GetFrame()->GetDocument())
 -          text_metrics->Shuffle(window->GetFrame()->GetDocument()->GetNoiseFactorX());
 -      }
--    } else if (canvas) {
+-    } else if (HTMLCanvasElement* canvas = HostAsHTMLCanvasElement()) {
 -      text_metrics->Shuffle(canvas->GetDocument().GetNoiseFactorX());
 +  // Scale text metrics if enabled: master -> kHeliumNoiseTextGeometry ->
 +  // profile, hashed on the kText domain. The profile comes from this

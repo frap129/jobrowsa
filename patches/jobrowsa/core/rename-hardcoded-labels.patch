@@ -2,7 +2,7 @@ Index: src/components/webui/version/resources/about_version.html
 ===================================================================
 --- src.orig/components/webui/version/resources/about_version.html
 +++ src/components/webui/version/resources/about_version.html
-@@ -64,7 +64,7 @@ about:version template page
+@@ -65,7 +65,7 @@
              </button>
            </td>
          </tr>
@@ -15,7 +15,7 @@ Index: src/chrome/browser/ui/webui/version/version_ui.cc
 ===================================================================
 --- src.orig/chrome/browser/ui/webui/version/version_ui.cc
 +++ src/chrome/browser/ui/webui/version/version_ui.cc
-@@ -350,6 +350,6 @@ std::u16string VersionUI::GetAnnotatedVe
+@@ -350,6 +350,6 @@
                                      : IDS_VERSION_UI_UNOFFICIAL),
        base::UTF8ToUTF16(GetProductModifier()),
        l10n_util::GetStringUTF16(VersionUI::VersionProcessorVariation()),
@@ -27,7 +27,10 @@ Index: src/chrome/app/chrome_main_delegate.cc
 ===================================================================
 --- src.orig/chrome/app/chrome_main_delegate.cc
 +++ src/chrome/app/chrome_main_delegate.cc
-@@ -442,4 +442,4 @@ bool HandleVersionSwitches(const base::C
+@@ -438,7 +438,7 @@
+   if (print_product_version) {
+     UNSAFE_TODO(printf("%s\n", version_info::GetHeliumVersionNumber().data()));
+   } else {
 -    UNSAFE_TODO(printf("%s %s (Chromium %s)\n", PRODUCT_FULLNAME_STRING,
 +    UNSAFE_TODO(printf("%s %s (Jobrowsa %s)\n", PRODUCT_FULLNAME_STRING,
                         version_info::GetHeliumVersionNumber().data(),
@@ -59,9 +62,9 @@ Index: src/chrome/browser/helium_flag_entries.h
 -     "testing. Helium flag.",
 +     "testing. Jobrowsa flag.",
       kOsDesktop, STRING_VALUE_TYPE(helium::kUpdateServerUrlCommandLine, "")},
-     {helium::kMiddleClickAutoscrollCommandLine, "Middle Click Autoscroll",
-      "Enables autoscroll on middle click. Helium flag, Chromium feature.",
-@@ -104,24 +104,24 @@
+     {helium::kComponentServerUrlCommandLine, "Component update server URL",
+      "Overrides the default URL for fetching component updates, such as "
+@@ -122,21 +122,21 @@
       "filtering, but it does not hide DNS queries or destination IP addresses "
       "and makes TLS traffic unusual and potentially recognizable. Some "
       "middleboxes and TLS endpoints mishandle this behavior and may become "
@@ -85,33 +88,35 @@ Index: src/chrome/browser/helium_flag_entries.h
 -     "Important actions and indicators will be missing. Helium flag.",
 +     "Important actions and indicators will be missing. Jobrowsa flag.",
       kOsDesktop, FEATURE_VALUE_TYPE(features::kHeliumHidePageActions)},
+     {helium::kHeliumUnifiedTabStripCommandLine,
+      "Scrollable horizontal tab strip",
+@@ -147,7 +147,7 @@
      // platform
+ #if BUILDFLAG(IS_LINUX)
      {helium::kMiddleClickPasteEnabledCommandLine, "Middle Click Paste",
 -     "Controls middle click paste functionality. Helium flag.", kOsLinux,
 +     "Controls middle click paste functionality. Jobrowsa flag.", kOsLinux,
       FEATURE_VALUE_TYPE(features::kMiddleClickPasteEnabled)},
+ #endif
  #endif  // CHROME_BROWSER_HELIUM_FLAG_ENTRIES_H_
 Index: src/components/helium_services/schema.cc
 ===================================================================
 --- src.orig/components/helium_services/schema.cc
 +++ src/components/helium_services/schema.cc
-@@ -30,9 +30,9 @@ ServicesChangelog& GetChangelog() {
+@@ -30,7 +30,7 @@
            {
              1,
              "Automatic component updates are now available. They're managed by the same toggle that enables automatic browser updates.\n"
 -            "From now on, you'll be notified about major changes to Helium services. Even though these notifications are extremely rare, you can choose to ignore them and accept all future changes automatically."
 +            "From now on, you'll be notified about major changes to Jobrowsa services. Even though these notifications are extremely rare, you can choose to ignore them and accept all future changes automatically."
-           }
-           // TODO: before enabling kHeliumWebPush by default, add this entry,
-           // bump kHeliumCurrentSchemaVersion to 2 and require
-           // HasAcceptedSchema(prefs, 2) in ShouldAccessPushService().
-           // {
-
+           },
+           {
+             2,
 Index: src/components/webui/chrome_urls/resources/app.html.ts
 ===================================================================
 --- src.orig/components/webui/chrome_urls/resources/app.html.ts
 +++ src/components/webui/chrome_urls/resources/app.html.ts
-@@ -9,7 +9,7 @@ import type {ChromeUrlsAppElement} from
+@@ -9,7 +9,7 @@
  export function getHtml(this: ChromeUrlsAppElement) {
    // clang-format off
    return html`
@@ -131,13 +136,14 @@ Index: src/components/helium_onboarding/index.html
 -    <title>Helium Setup</title>
 +    <title>Jobrowsa Setup</title>
  </head>
- 
+
  <body>
 Index: src/components/extstore_fixups/chrome-webstore.js
 ===================================================================
 --- src.orig/components/extstore_fixups/chrome-webstore.js
 +++ src/components/extstore_fixups/chrome-webstore.js
-@@ -21,6 +21,6 @@
+@@ -20,7 +20,7 @@
+
    const replaceDownloadButtonText = (el) => {
      if (el.nodeType === Node.TEXT_NODE) {
 -      const replacement = el.nodeValue.replace(CHROME_NAME_REGEX, 'Helium');
@@ -149,7 +155,7 @@ Index: src/third_party/ublock/assets/assets.json
 ===================================================================
 --- src.orig/third_party/ublock/assets/assets.json
 +++ src/third_party/ublock/assets/assets.json
-@@ -28,10 +28,10 @@
+@@ -28,8 +28,8 @@
  	"helium-annoyances": {
  		"content": "filters",
  		"group": "default",
@@ -160,9 +166,7 @@ Index: src/third_party/ublock/assets/assets.json
  		"tags": "annoyances",
  		"contentURL": [
  			"assets/helium/annoyances.txt"
- 		]
- 	},
-@@ -38,9 +38,9 @@
+@@ -38,8 +38,8 @@
  	"helium-unbreak": {
  		"content": "filters",
  		"group": "default",
@@ -173,4 +177,3 @@ Index: src/third_party/ublock/assets/assets.json
  		"contentURL": [
  			"assets/helium/unbreak.txt"
  		]
- 	},

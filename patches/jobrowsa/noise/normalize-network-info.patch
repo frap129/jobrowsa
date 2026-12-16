@@ -1,25 +1,20 @@
-# Freezes the Network Information API at the desktop modal tuple so
-# navigator.connection cannot leak connection metrics for fingerprinting.
-# The API stays present and populated (matching a quiet desktop Chrome on
-# wifi), the change event never fires, and DevTools network emulation keeps
-# overriding the frozen values through the existing NetworkStateNotifier
-# override seam. Adapted from Cromite's connection-info handling.
-
 --- a/chrome/browser/helium_flag_choices.h
 +++ b/chrome/browser/helium_flag_choices.h
-@@ -35,4 +35,6 @@
+@@ -39,6 +39,8 @@
+     "enable-cache-encryption";
 
  constexpr const char kHeliumNoiseCommandLine[] = "helium-noise";
 +constexpr const char kHeliumNoiseNetworkInformationCommandLine[] =
 +    "helium-noise-network-information";
  constexpr const char kHeliumNoiseCanvasCommandLine[] = "helium-noise-canvas";
  constexpr const char kHeliumNoiseAudioCommandLine[] = "helium-noise-audio";
-
+ constexpr const char kHeliumNoiseCpuCoresCommandLine[] =
 --- a/chrome/browser/helium_flag_entries.h
 +++ b/chrome/browser/helium_flag_entries.h
-@@ -28,4 +28,10 @@
-      kOsDesktop,
-      FEATURE_VALUE_TYPE(blink::features::kHeliumMiddleClickAutoscroll)},
+@@ -41,6 +41,12 @@
+      kOsAll,
+      SINGLE_VALUE_TYPE(helium::kEnableCacheEncryptionCommandLine)},
+ #endif
 +    {helium::kHeliumNoiseNetworkInformationCommandLine,
 +     "[Helium Noise] Freeze Network Information",
 +     "Reports a fixed desktop connection profile (wifi, 4g, 10 Mbps downlink, "
@@ -28,24 +23,23 @@
 +     kOsAll, FEATURE_VALUE_TYPE(blink::features::kHeliumNoiseNetworkInformation)},
      {helium::kHeliumNoiseCommandLine, "Helium Noise",
       "Helium's anti-fingerprinting functionality. Adds insignificant noise to "
-
+      "various features to deceive fingerprinting scripts. Enabled by default, "
 --- a/third_party/blink/common/features.cc
 +++ b/third_party/blink/common/features.cc
-@@ -75,6 +75,10 @@
+@@ -78,6 +78,10 @@
+
  // Coordinated display geometry protection for fingerprinting protection.
  BASE_FEATURE(kHeliumNoiseDisplay, base::FEATURE_ENABLED_BY_DEFAULT);
-
++
 +// Network Information API freezing for fingerprinting protection.
 +BASE_FEATURE(kHeliumNoiseNetworkInformation,
 +             base::FEATURE_ENABLED_BY_DEFAULT);
-+
+
  // Controls whether to include information about the page's open popup in
  // AIPageContent.
- BASE_FEATURE(kAIPageContentIncludePopupWindows,
-
 --- a/third_party/blink/public/common/features.h
 +++ b/third_party/blink/public/common/features.h
-@@ -50,6 +50,7 @@
+@@ -54,6 +54,7 @@
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kHeliumNoiseTextGeometry);
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kHeliumNoiseFonts);
  BLINK_COMMON_EXPORT BASE_DECLARE_FEATURE(kHeliumNoiseDisplay);
@@ -53,7 +47,6 @@
 
  // Controls whether to include information about the page's open popup in
  // AIPageContent.
-
 --- a/third_party/blink/renderer/modules/netinfo/network_information.cc
 +++ b/third_party/blink/renderer/modules/netinfo/network_information.cc
 @@ -6,7 +6,9 @@
@@ -66,10 +59,11 @@
  #include "third_party/blink/public/mojom/devtools/console_message.mojom-blink.h"
  #include "third_party/blink/public/platform/task_type.h"
  #include "third_party/blink/renderer/bindings/modules/v8/v8_connection_type.h"
-@@ -27,6 +29,21 @@
+@@ -26,6 +28,21 @@
+ namespace blink {
 
  namespace {
-
++
 +// Desktop modal tuple reported while the freeze is active, matching a
 +// quiet desktop Chrome on wifi (effectiveType "4g", 10 Mbps, 50 ms RTT).
 +constexpr WebConnectionType kFrozenConnectionType = kWebConnectionTypeWifi;
@@ -84,10 +78,9 @@
 +             blink::features::kHeliumNoiseNetworkInformation) &&
 +         !GetNetworkStateNotifier().HasOverride();
 +}
-+
+
  V8ConnectionType::Enum ConnectionTypeToEnum(WebConnectionType type) {
    switch (type) {
-     case kWebConnectionTypeCellular2G:
 @@ -84,6 +101,9 @@
  }
 
@@ -159,10 +152,9 @@
    if (!IsObserving() && !context_stopped_) {
      type_ = GetNetworkStateNotifier().ConnectionType();
      DCHECK(!connection_observer_handle_);
-
 --- a/third_party/blink/renderer/platform/network/network_state_notifier.h
 +++ b/third_party/blink/renderer/platform/network/network_state_notifier.h
-@@ -253,6 +253,11 @@
+@@ -256,6 +256,11 @@
    void SetSaveDataEnabledOverride(bool enabled);
    void ClearOverride();
 
