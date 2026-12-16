@@ -40,20 +40,7 @@ _tarball_name="${_release_name}_linux"
 _tarball_dir="$_release_dir/$_tarball_name"
 _tarball_path="$_release_dir/$_tarball_name.tar.xz"
 
-_files="jobrowsa
-chrome_100_percent.pak
-chrome_200_percent.pak
-jobrowsa_crashpad_handler
-chromedriver
-icudtl.dat
-libEGL.so
-libGLESv2.so
-libqt5_shim.so
-libqt6_shim.so
-libvulkan.so.1
-product_logo_256.png
-resources.pak
-v8_context_snapshot.bin"
+_files="$(cat "$_root_dir/package/runtime-files.txt")"
 
 _stage_tarball() {
 	echo "copying release files and creating $_tarball_name.tar.xz"

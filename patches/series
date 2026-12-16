@@ -1,12 +1,3 @@
-ungoogled-chromium/portablelinux/use-oauth2-client-switches-as-default.patch
-
-helium/linux/change-chromium-branding.patch
-helium/linux/rename-chrome-binary.patch
-helium/linux/use-default-theme.patch
-helium/linux/add-middle-click-paste-flag.patch
-helium/linux/add-error-for-missing-desktop-file.patch
-helium/linux/disable-tab-strokes.patch
-
 vanadium/0074-disable-showing-popular-sites-by-default.patch
 vanadium/0075-disable-article-suggestions-feature-by-default.patch
 vanadium/0076-disable-content-feed-suggestions-by-default.patch
