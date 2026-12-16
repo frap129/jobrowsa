@@ -154,14 +154,17 @@
      DCHECK(!connection_observer_handle_);
 --- a/third_party/blink/renderer/platform/network/network_state_notifier.h
 +++ b/third_party/blink/renderer/platform/network/network_state_notifier.h
-@@ -256,6 +256,11 @@
+@@ -256,6 +256,14 @@
    void SetSaveDataEnabledOverride(bool enabled);
    void ClearOverride();
 
 +  // Returns whether the network state has been overridden (e.g. by
 +  // DevTools network emulation). Exposed so embedders can defer to the
 +  // override seam instead of their own state shaping.
-+  bool HasOverride() const { return has_override_; }
++  bool HasOverride() const {
++    base::AutoLock locker(lock_);
++    return has_override_;
++  }
 +
    // Must be called on the given task runner. An added observer must be removed
    // before the observer or its execution context goes away. It's possible for
