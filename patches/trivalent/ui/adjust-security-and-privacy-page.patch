@@ -10,27 +10,27 @@ Unless required by applicable law or agreed to in writing, software distributed 
 distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ---
-diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html b/chrome/browser/resources/settings/privacy_page/security/security_page.html
---- a/chrome/browser/resources/settings/privacy_page/security/security_page.html
-+++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html
-@@ -3,7 +3,12 @@
- import {HttpsFirstModeSetting} from './security_page.js';
- #html_wrapper_imports_end -->
- 
--  <settings-subpage page-title="$i18n{securityPageTitle}"
-+  <style>
-+    #webrtcLabel {
-+      flex: 1;
-+    }
-+  </style>
-+  <settings-subpage page-title="$i18n{privacyPageTitle}"
-       learn-more-url="$i18n{safeBrowsingHelpCenterURL}"
-       route-path="${this.routePath}">
-     <div class="cr-row first">
-@@ -102,4 +107,46 @@
-         @click="${this.onManageCertificatesClick_}" external>
-     </cr-link-row>
- 
+diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+--- a/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
++++ b/chrome/browser/resources/settings/privacy_page/security/security_page.html.ts
+@@ -10,7 +10,12 @@
+
+ export function getHtml(this: SettingsSecurityPageElement) {
+   return html`<!--_html_template_start_-->
+-<settings-subpage page-title="$i18n{securityPageTitle}"
++<style>
++  #webrtcLabel {
++    flex: 1;
++  }
++</style>
++<settings-subpage page-title="$i18n{privacyPageTitle}"
+     learn-more-url="$i18n{safeBrowsingHelpCenterURL}"
+     route-path="${this.routePath}">
+   <div class="cr-row first">
+@@ -109,6 +114,48 @@
+       @click="${this.onManageCertificatesClick_}" external>
+   </cr-link-row>
+
 +    <div id="hardeningSection">
 +      <div class="cr-row first"><h2 class="cr-title-text">Hardening</h2></div>
 +      <settings-toggle-button class="cr-row first"
@@ -73,7 +73,9 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
 +        sub-label="$i18n{disableExtensionsDesc}">
 +      </settings-toggle-button>
 +    </div>
-   </settings-subpage>
+ </settings-subpage>
+ <!--_html_template_end_-->`;
+ }
 diff --git a/chrome/browser/resources/settings/privacy_page/security/security_page.ts b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 --- a/chrome/browser/resources/settings/privacy_page/security/security_page.ts
 +++ b/chrome/browser/resources/settings/privacy_page/security/security_page.ts
@@ -82,7 +84,7 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
  import '../do_not_track_toggle.js';
  import './secure_dns.js';
 +import '../../controls/settings_dropdown_menu.js';
- 
+
  import {PrefService} from '/shared/settings/prefs2/pref_service.js';
  import {PrefServiceObserverMixinLit} from '/shared/settings/prefs2/pref_service_observer_mixin_lit.js';
 @@ -31,6 +32,7 @@
@@ -93,18 +95,18 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
  import {loadTimeData} from '../../i18n_setup.js';
  import type {MetricsBrowserProxy} from '../../metrics_browser_proxy.js';
  import {MetricsBrowserProxyImpl, PrivacyElementInteractions, SafeBrowsingInteractions} from '../../metrics_browser_proxy.js';
-@@ -125,6 +127,8 @@
+@@ -123,6 +125,8 @@
        enableHashPrefixRealTimeLookups_: {type: Boolean},
        hideExtendedReportingRadioButton_: {type: Boolean},
        showDisableSafebrowsingDialog_: {type: Boolean},
 +      incognitoLaunchModePref_: {type: Object},
 +      webrtcHandlingPolicyOptions_: {type: Array},
- 
+
        /**
         * A timestamp that records the last time the user visited this page or
-@@ -188,6 +192,16 @@
+@@ -186,6 +190,16 @@
        chrome.settingsPrivate.PrefObject<boolean>|undefined;
-   protected accessor passwordManagerLeakDetectionPref_:
+   private accessor passwordManagerLeakDetectionPref_:
        chrome.settingsPrivate.PrefObject<boolean>|undefined;
 +  protected accessor incognitoLaunchModePref_:
 +      chrome.settingsPrivate.PrefObject<boolean>|undefined;
@@ -116,11 +118,11 @@ diff --git a/chrome/browser/resources/settings/privacy_page/security/security_pa
 +     name: "Default Public Interface Only"},
 +    {value: "disable_non_proxied_udp", name: "Disable Non-Proxied UDP"},
 +  ];
- 
+
    private metricsBrowserProxy_: MetricsBrowserProxy =
        MetricsBrowserProxyImpl.getInstance();
-@@ -199,6 +213,7 @@
- 
+@@ -197,6 +211,7 @@
+
      this.mirrorPrefs({
        'generated.https_first_mode_enabled': 'httpsFirstModePref_',
 +      'incognito.launch_mode': 'incognitoLaunchModePref_',
@@ -132,10 +134,10 @@ diff --git a/components/security_interstitials/core/browser/resources/interstiti
 +++ b/components/security_interstitials/core/browser/resources/interstitial_large.js
 @@ -335,8 +335,6 @@
    }
- 
+
    preventDefaultOnPoundLinkClicks();
 -  setupExtendedReportingCheckbox();
 -  setupEnhancedProtectionMessage();
    setupSSLDebuggingInfo();
- 
+
    const disableKeyboardOverride =

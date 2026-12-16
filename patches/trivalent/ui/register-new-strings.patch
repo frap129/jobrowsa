@@ -10,26 +10,24 @@ Unless required by applicable law or agreed to in writing, software distributed 
 distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and limitations under the License.
 ---
-iff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
-index 384521cdbe..8229efaeb6 100644
+diff --git a/chrome/app/chromium_strings.grd b/chrome/app/chromium_strings.grd
 --- a/chrome/app/chromium_strings.grd
 +++ b/chrome/app/chromium_strings.grd
-@@ -3295,6 +3295,10 @@ Chromium is unable to recover your settings.
-       <message name="IDS_JS_OPTIMIZATION_BUBBLE_BODY_NON_POLICY_BODY" desc="Body text for the JavaScript optimization bubble when disabled for other reasons.">
+@@ -3820,6 +3820,10 @@
          For security, Chromium turns off JavaScript optimization when you visit a site for the first time.&#xA;
  If this page isn’t working as expected, try allowing optimization.
-+      </message>
+       </message>
 +      <message name="IDS_JS_JIT_BUBBLE_BODY_NON_POLICY_BODY" desc="Body text for the JavaScript optimization bubble when disabled for other reasons.">
 +        For security, Chromium turns off JavaScript JIT by default.&#xA;
 +If this page isn’t working as expected, try allowing JIT.
-       </message>
++      </message>
        <!-- Send Tab To Self -->
        <message name="IDS_SEND_TAB_TO_SELF_SIGN_IN_PROMO_TITLE" desc="Title of the send-tab-to-self sign-in promo bubble.">
+         Sign in to Chromium
 diff --git a/chrome/app/generated_resources.grd b/chrome/app/generated_resources.grd
-index b3263e1207..ac23e9bf9d 100644
 --- a/chrome/app/generated_resources.grd
 +++ b/chrome/app/generated_resources.grd
-@@ -4217,6 +4217,15 @@ are declared in tools/grit/grit_args.gni.
+@@ -4308,6 +4308,15 @@
        <message name="IDS_JS_OPTIMIZATION_BUBBLE_POLICY_BODY" desc="Body text for the JavaScript optimization bubble when disabled by enterprise policy.">
          JavaScript optimization is off for this site.
        </message>
@@ -46,7 +44,6 @@ index b3263e1207..ac23e9bf9d 100644
        <message name="IDS_JS_OPTIMIZATION_BUBBLE_ENABLE_BUTTON" desc="Button text to enable JavaScript optimization for the current site.">
          Allow for this site
 diff --git a/components/site_settings_strings.grdp b/components/site_settings_strings.grdp
-index dbf4e88dbd..1e1746315b 100644
 --- a/components/site_settings_strings.grdp
 +++ b/components/site_settings_strings.grdp
 @@ -124,6 +124,9 @@
@@ -60,13 +57,12 @@ index dbf4e88dbd..1e1746315b 100644
      Location
    </message>
 diff --git a/chrome/app/settings_strings.grdp b/chrome/app/settings_strings.grdp
-index aae688f787..1ab79f7b31 100644
 --- a/chrome/app/settings_strings.grdp
 +++ b/chrome/app/settings_strings.grdp
-@@ -1335,6 +1335,52 @@
+@@ -1550,6 +1550,52 @@
        Browsing and searching is faster than standard preloading
      </message>
- 
+
 +    <!-- Trivalent -->
 +    <message name="IDS_WEBSITE_DARK_MODE" desc="Trivalent String.">
 +      Website dark mode
@@ -116,7 +112,7 @@ index aae688f787..1ab79f7b31 100644
      <!-- Privacy Page -->
      <message name="IDS_SETTINGS_PRIVACY" desc="Name of the settings page which allows users to modify privacy and security settings.">
        Privacy and security
-@@ -2205,6 +2251,9 @@
+@@ -2182,6 +2228,9 @@
      <message name="IDS_SETTINGS_SECURITY_JAVASCRIPT_OPTIMIZATION_LINK_TITLE" desc="Title for the link row to the V8 security settings.">
        Manage JavaScript optimization &amp; security
      </message>
@@ -126,7 +122,7 @@ index aae688f787..1ab79f7b31 100644
      <message name="IDS_SETTINGS_CONTENT_SETTINGS" desc="Text of the button that takes a user to settings page thats allows users to modify site settings. Also the title of that settings page.">
        Content settings
      </message>
-@@ -2886,6 +2935,12 @@
+@@ -3003,6 +3052,12 @@
      <message name="IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_OPTIMIZER_BLOCKED" desc="Label for the disabled option of the JavaScript optimizer content setting.">
        Don’t allow sites to use JavaScript optimization
      </message>
@@ -139,23 +135,23 @@ index aae688f787..1ab79f7b31 100644
      <message name="IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_OPTIMIZER_BLOCKED_UNFAMILIAR_SITES" desc="Label for option where JavaScript optimizer is disabled for sites which are unfamiliar to the user. Familiarity is determined using a heuristic based on the user's Chrome history.">
        Automatically disable JavaScript optimizers on unfamiliar sites
      </message>
-@@ -2901,6 +2956,12 @@
+@@ -3017,6 +3072,12 @@
+     </message>
      <message name="IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_OPTIMIZER_BLOCKED_EXCEPTIONS" desc="Label for the blocked exceptions site list of the JavaScript optimizer content setting.">
        Not allowed to use JavaScript optimization
-     </message>
++    </message>
 +    <message name="IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_JIT_ALLOWED_EXCEPTIONS" desc="Label for the allowed exceptions site list of the JavaScript optimizer content setting.">
 +      Always allowed to use JavaScript JIT
 +    </message>
 +    <message name="IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_JIT_BLOCKED_EXCEPTIONS" desc="Label for the blocked exceptions site list of the JavaScript optimizer content setting.">
 +      Not allowed to use JavaScript JIT
-+    </message>
+     </message>
      <message name="IDS_SETTINGS_SITE_SETTINGS_KEYBOARD_LOCK_DESCRIPTION" desc="Description of the keyboard lock content setting.">
        Sites use this feature to override the input of your keyboard, like for games or remote desktop apps
-     </message>
 diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 --- a/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
 +++ b/chrome/browser/ui/webui/settings/settings_localized_strings_provider.cc
-@@ -555,6 +555,7 @@
+@@ -578,6 +578,7 @@
  void AddAppearanceStrings(content::WebUIDataSource* html_source,
                            Profile* profile) {
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
@@ -163,7 +159,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"appearancePageTitle", IDS_SETTINGS_APPEARANCE},
        {"appearanceBehaviorPageTitle", IDS_SETTINGS_APPEARANCE_AND_BEHAVIOR},
        {"behaviorPageTitle", IDS_SETTINGS_BEHAVIOR},
-@@ -2407,6 +2408,18 @@
+@@ -2753,6 +2754,18 @@
  void AddPrivacyStrings(content::WebUIDataSource* html_source,
                         Profile* profile) {
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
@@ -182,7 +178,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"newBadgeLabel", IDS_NEW_BADGE},
        {"privacyPageTitle", IDS_SETTINGS_PRIVACY},
        {"privacyPageMore", IDS_SETTINGS_PRIVACY_MORE},
-@@ -2646,7 +2659,7 @@
+@@ -3012,7 +3025,7 @@
        {"preloadingPageThingsToConsiderBulletOne",
         IDS_SETTINGS_PRELOAD_PAGES_THINGS_TO_CONSIDER_BULLET_ONE},
        {"securityJavascriptOptimizerLinkTitle",
@@ -191,7 +187,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"securityJavascriptOptimizerLinkRowLabelEnabled",
         IDS_SETTINGS_SECURITY_JAVASCRIPT_OPTIMIZATION_LINK_ROW_ENABLED},
        {"securityJavascriptOptimizerLinkRowLabelDisabled",
-@@ -3270,7 +3283,7 @@
+@@ -3575,7 +3588,7 @@
        {"siteSettingsCategoryLocation", IDS_SITE_SETTINGS_TYPE_LOCATION},
        {"siteSettingsCategoryJavascript", IDS_SITE_SETTINGS_TYPE_JAVASCRIPT},
        {"siteSettingsCategoryJavascriptOptimizer",
@@ -200,7 +196,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"siteSettingsCategoryMicrophone", IDS_SITE_SETTINGS_TYPE_MIC},
        {"siteSettingsMicrophoneLabel", IDS_SITE_SETTINGS_TYPE_MIC},
        {"siteSettingsCategoryNotifications",
-@@ -3359,9 +3372,9 @@
+@@ -3662,9 +3675,9 @@
        {"siteSettingsJavascriptMidSentence",
         IDS_SITE_SETTINGS_TYPE_JAVASCRIPT_MID_SENTENCE},
        {"siteSettingsJavascriptOptimizer",
@@ -212,7 +208,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
                                                        // form.
        {"siteSettingsSound", IDS_SITE_SETTINGS_TYPE_SOUND},
        {"siteSettingsSoundMidSentence",
-@@ -3800,11 +3813,11 @@
+@@ -4080,11 +4093,11 @@
        {"siteSettingsJavascriptOptimizerDescription",
         IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_OPTIMIZER_DESCRIPTION},
        {"siteSettingsJavascriptOptimizerAllowed",
@@ -226,7 +222,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"siteSettingsJavascriptOptimizerBlockedUnfamiliarSites",
         IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_OPTIMIZER_BLOCKED_UNFAMILIAR_SITES},
        {"siteSettingsJavascriptOptimizerBlockedUnfamiliarSitesSubLabel",
-@@ -3815,9 +3828,9 @@
+@@ -4095,9 +4108,9 @@
        {"siteSettingsJavascriptOptimizerBlockedSubLabel",
         IDS_SETTINGS_SITE_SETTINGS_JAVASCRIPT_OPTIMIZER_BLOCKED_SUB_LABEL},
        {"siteSettingsJavascriptOptimizerAllowedExceptions",
@@ -238,7 +234,7 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
        {"siteSettingsKeyboardLock", IDS_SITE_SETTINGS_TYPE_KEYBOARD_LOCK},
        {"siteSettingsKeyboardLockAsk",
         IDS_SETTINGS_SITE_SETTINGS_KEYBOARD_LOCK_ASK},
-@@ -4277,6 +4290,7 @@
+@@ -4563,6 +4576,7 @@
  #if !BUILDFLAG(IS_CHROMEOS)
  void AddSystemStrings(content::WebUIDataSource* html_source) {
    static constexpr webui::LocalizedString kLocalizedStrings[] = {
@@ -247,23 +243,21 @@ diff --git a/chrome/browser/ui/webui/settings/settings_localized_strings_provide
  #if !BUILDFLAG(IS_MAC)
        {"backgroundAppsLabel", IDS_SETTINGS_SYSTEM_BACKGROUND_APPS_LABEL},
 diff --git a/chrome/browser/ui/browser_actions.cc b/chrome/browser/ui/browser_actions.cc
-index f9503246a2..1239504bac 100644
 --- a/chrome/browser/ui/browser_actions.cc
 +++ b/chrome/browser/ui/browser_actions.cc
-@@ -612,7 +612,7 @@ void BrowserActions::InitializePageActionIconActions() {
-               bwi))
-           .SetActionId(kActionShowJsOptimizationsIcon)
-           .SetTooltipText(l10n_util::GetStringUTF16(
--              IDS_JS_OPTIMIZATIONS_DISABLED_ICON_TOOLTIP))
-+              IDS_JS_JIT_DISABLED_ICON_TOOLTIP))
-           .SetImage(ui::ImageModel::FromVectorIcon(
-               vector_icons::kShieldIcon, ui::kColorIcon,
-               ui::SimpleMenuModel::kDefaultIconSize))
+@@ -921,7 +921,7 @@
+                 bwi))
+             .SetActionId(kActionShowJsOptimizationsIcon)
+             .SetTooltipText(l10n_util::GetStringUTF16(
+-                IDS_JS_OPTIMIZATIONS_DISABLED_ICON_TOOLTIP))
++                IDS_JS_JIT_DISABLED_ICON_TOOLTIP))
+             .SetImage(ui::ImageModel::FromVectorIcon(
+                 vector_icons::kShieldIcon, ui::kColorIcon,
+                 ui::SimpleMenuModel::kDefaultIconSize))
 diff --git a/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc b/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc
-index 3fb5490f77..d9f23ce20d 100644
 --- a/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc
 +++ b/chrome/browser/ui/views/js_optimization/js_optimizations_page_action_controller.cc
-@@ -91,7 +91,7 @@ views::BubbleDialogModelHost* JsOptimizationsPageActionController::CreateBubble(
+@@ -108,7 +108,7 @@
      actions::ActionItem* action_item) {
    auto dialog_model_builder = ui::DialogModel::Builder();
    dialog_model_builder
@@ -272,7 +266,7 @@ index 3fb5490f77..d9f23ce20d 100644
        .SetDialogDestroyingCallback(base::BindOnce(
            &JsOptimizationsPageActionController::OnBubbleHidden,
            weak_factory_.GetWeakPtr(), base::Unretained(action_item)));
-@@ -101,13 +101,13 @@ views::BubbleDialogModelHost* JsOptimizationsPageActionController::CreateBubble(
+@@ -118,13 +118,13 @@
        content_settings::SettingSource::kPolicy) {
      dialog_model_builder.AddParagraph(
          ui::DialogModelLabel(

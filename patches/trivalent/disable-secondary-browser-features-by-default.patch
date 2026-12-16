@@ -13,22 +13,15 @@ See the License for the specific language governing permissions and limitations 
 diff --git a/chrome/browser/ui/ui_features.cc b/chrome/browser/ui/ui_features.cc
 --- a/chrome/browser/ui/ui_features.cc
 +++ b/chrome/browser/ui/ui_features.cc
-@@ -283,5 +283,5 @@
+@@ -368,7 +368,7 @@
+
  // Enables preview images in tab-hover cards.
  // https://crbug.com/41439486
 -BASE_FEATURE(kTabHoverCardImages, base::FEATURE_ENABLED_BY_DEFAULT);
 +BASE_FEATURE(kTabHoverCardImages, base::FEATURE_DISABLED_BY_DEFAULT);
 
  BASE_FEATURE(kTabModalUsesDesktopWidget, base::FEATURE_DISABLED_BY_DEFAULT);
-@@ -340,7 +340,7 @@
- BASE_FEATURE(kEnterpriseManagementDisclaimerUsesCustomLabel,
-              base::FEATURE_DISABLED_BY_DEFAULT);
- 
--BASE_FEATURE(kEnterpriseReleaseNotes, base::FEATURE_ENABLED_BY_DEFAULT);
-+BASE_FEATURE(kEnterpriseReleaseNotes, base::FEATURE_DISABLED_BY_DEFAULT);
- 
- BASE_FEATURE(kManagedProfileRequiredInterstitial,
-              base::FEATURE_ENABLED_BY_DEFAULT);
+
 diff --git a/chrome/browser/sharing_hub/sharing_hub_features.cc b/chrome/browser/sharing_hub/sharing_hub_features.cc
 --- a/chrome/browser/sharing_hub/sharing_hub_features.cc
 +++ b/chrome/browser/sharing_hub/sharing_hub_features.cc
