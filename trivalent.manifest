@@ -9,7 +9,7 @@ patches/trivalent/add-hide-profile-icon-feature.patch 71e163cebd200be05bdbec2742
 patches/trivalent/add-incognito-prefs.patch cbcd51ceed473612926828a158be922d780b04ae adapted
 patches/trivalent/dark-mode-skip-images-by-default.patch f00ed9236a08c8be9e309f425c9a42fcb2deb8aa adapted
 patches/trivalent/disable-background-mode-by-default.patch 2813fbf6a9370cff9625f3a3d1db2400487247df dropped
-patches/trivalent/disable-disk-cache.patch d5d47901184e7eb89c540b044d6b36e0a3eac5f5 pristine
+patches/trivalent/disable-disk-cache.patch d5d47901184e7eb89c540b044d6b36e0a3eac5f5 adapted
 patches/trivalent/disable-infobar-for-builds-without-api-key.patch 54c61ce030517f163042e5cdfdd78761cabf6f73 dropped
 patches/trivalent/disable-secondary-browser-features-by-default.patch 2de6e485d1c69fee3499a89b7ff867c9668f3780 adapted
 patches/trivalent/disable-variations.patch d5e929b185eb7c0a15cb8f404a555ddc3fb44894 adapted
@@ -21,10 +21,10 @@ patches/trivalent/force-third-party-ntp.patch bdb0036ecb4139949cbfed32292b99fc27
 patches/trivalent/hide-ui-popup-text.patch 65ba4c73c86ea5772cc78cc74daf173198465471 pristine
 patches/trivalent/increase-style-filter-limits.patch 84b6e6b592126190908adbf06fa24579fea2e050 pristine
 patches/trivalent/privacy/add-cross-origin-referrer-clearing-feature.patch 471547df16ccfaf38032b8daf5657ba94cd16ef4 adapted
-patches/trivalent/privacy/clear-windowname-property-across-contexts.patch 2e944d90a2b599e0ddbb5d9c564c234c0ac33da0 pristine
+patches/trivalent/privacy/clear-windowname-property-across-contexts.patch 2e944d90a2b599e0ddbb5d9c564c234c0ac33da0 adapted
 patches/trivalent/privacy/disable-ai-features-and-components-by-default.patch aa53d01da5b2180e2c5b8ea09482582ef6c30292 adapted
 patches/trivalent/privacy/disable-gcm.patch 561356859ab1b31c9106300b3848a0fbfc1e84b5 dropped
-patches/trivalent/privacy/disable-lens.patch e6bab5e94e95b029cd5fc266afba78502821adf0 pristine
+patches/trivalent/privacy/disable-lens.patch e6bab5e94e95b029cd5fc266afba78502821adf0 adapted
 patches/trivalent/privacy/disable-metrics-reporting.patch f851e13818c0e363da34835ad4579df627d799bf pristine
 patches/trivalent/privacy/disable-promotions-by-default.patch 3fb9c1f2c05546ce50a226286d596c52a5211def pristine
 patches/trivalent/privacy/disable-protected-content.patch c7d1e749edb8994e23252191c92667208cb3b429 pristine
@@ -34,7 +34,7 @@ patches/trivalent/search-config-improvements.patch 67c19adf2782887f94f38e5fd46c6
 patches/trivalent/search-selection.patch 75095c932191e6402683ee4b1f8ed531bb18a051 adapted
 patches/trivalent/security/add-feature-to-disable-pdf-javascript.patch 3aec9772f1d3d17718ae9d2a99b38e64f219861d pristine
 patches/trivalent/security/add-feature-to-show-puny-code.patch 5ec4165b6951b014cdf4644279a49c974fcb152c pristine
-patches/trivalent/security/adjust-jit-controls.patch 26c42eb500b557d39a3c9924cba22b118444301e pristine
+patches/trivalent/security/adjust-jit-controls.patch 26c42eb500b557d39a3c9924cba22b118444301e adapted
 patches/trivalent/security/block-external-extensions.patch 081a23cc47e2a1f9d50dab6ccb87238805fc04b0 pristine
 patches/trivalent/security/disable-autofill-by-default.patch 5b84044ae9444a08913ada18432dd5d1066b0dc9 adapted
 patches/trivalent/security/disable-extensions-by-default.patch ea2d89205ed6bb8bc7ba93f200a684bcad444a15 pristine
@@ -42,7 +42,7 @@ patches/trivalent/security/disable-gssapi-to-enable-network-service-sandbox.patc
 patches/trivalent/security/disable-password-manager-prompt-by-default.patch 6b498f2f904af82cb629b89dcc962874f742e6aa adapted
 patches/trivalent/security/disable-printing-by-default.patch 387baa5a512f3aaba0eee291dc38c61e37c9067c pristine
 patches/trivalent/security/disable-remote-access-by-default.patch b857b0924e66903cdd28773cc871d1fae4cfa901 pristine
-patches/trivalent/security/disable-various-content-settings-by-default.patch 12efe480c3558a4e2b2e0435ff8bbc236fb64ee5 pristine
+patches/trivalent/security/disable-various-content-settings-by-default.patch 12efe480c3558a4e2b2e0435ff8bbc236fb64ee5 adapted
 patches/trivalent/security/enable-partitionalloc-advanced-checks.patch 620c5c9befe4182cb0265a89110dfe36150269d8 pristine
 patches/trivalent/security/enable-strict-extension-verification.patch c0e8d1a4ae611bacb8a261e141023ded0e98d4bd dropped
 patches/trivalent/security/extension-access-hardening.patch 16f01fb32580451b90654f75188d0a1ca1c7cd1c adapted
@@ -65,7 +65,7 @@ patches/trivalent/linux/classic-theme-by-default.patch ab2e0c5d4c0951c161f65504e
 patches/trivalent/linux/configure-gpu-features.patch 5853b94ed9c712dd4e1575cd6422f03a6bf5827b adapted
 patches/trivalent/linux/disable-global-shortcuts-portal.patch 884a9a23e82f2abd13716895e64367002d999f0f pristine
 patches/trivalent/linux/fix-singleton-hostname.patch 7267c14a519d6598cfca466d415efc02ce74f8d9 pristine
-patches/trivalent/linux/linux-gpu-sandbox.patch 53f5ad5f882ceffba14b1762c8ae20f76f3c6ee0 pristine
+patches/trivalent/linux/linux-gpu-sandbox.patch 53f5ad5f882ceffba14b1762c8ae20f76f3c6ee0 adapted
 patches/trivalent/fixes/remove-sysroot-dependency.patch ebb64d036df9a4e8ae6c4f08ecede72db5af1db3 dropped
 patches/trivalent/fixes/use-cwd-for-gclient-path.patch 14b095e95225a4c041af27dabb9a3fbd891b66c8 dropped
 patches/trivalent/ugc/add-flag-to-scope-omnibox-autocomplete.patch 437047915b2efb76081447611c3066e3d3eb2f99 adapted

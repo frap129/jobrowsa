@@ -11,7 +11,6 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/ui/views/selection_controller.cc b/ui/views/selection_controller.cc
-index 1a32e5a5ad..9df5c6b3bf 100644
 --- a/ui/views/selection_controller.cc
 +++ b/ui/views/selection_controller.cc
 @@ -18,13 +18,16 @@
@@ -54,12 +53,11 @@ diff --git a/ui/views/views_features.h b/ui/views/views_features.h
 +VIEWS_EXPORT BASE_DECLARE_FEATURE(kMiddleClickCopyPaste);
  VIEWS_EXPORT BASE_DECLARE_FEATURE(kAllowWindowCaptureExclusionInRemoteSessions);
  VIEWS_EXPORT BASE_DECLARE_FEATURE(kApplyInitialUrlToWebContents);
- VIEWS_EXPORT BASE_DECLARE_FEATURE(kEnableInputProtection);
+ VIEWS_EXPORT BASE_DECLARE_FEATURE(kDisableDragDropForUnneededWidgets);
 diff --git a/third_party/blink/renderer/core/editing/selection_controller.cc b/third_party/blink/renderer/core/editing/selection_controller.cc
-index 5e867c3f30..695e5f5704 100644
 --- a/third_party/blink/renderer/core/editing/selection_controller.cc
 +++ b/third_party/blink/renderer/core/editing/selection_controller.cc
-@@ -66,6 +66,8 @@
+@@ -69,6 +69,8 @@
  #include "ui/base/mojom/menu_source_type.mojom-blink.h"
  #include "ui/gfx/geometry/point_conversions.h"
 
@@ -68,7 +66,7 @@ index 5e867c3f30..695e5f5704 100644
  namespace blink {
 
  SelectionController::SelectionController(LocalFrame& frame)
-@@ -1295,6 +1297,11 @@ bool SelectionController::HandlePasteGlobalSelection(
+@@ -1401,6 +1403,11 @@
      return false;
    }
 

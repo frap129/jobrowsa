@@ -372,7 +372,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy.
 +
 +}  // namespace helium_noise
 +}  // namespace blink
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy.h
 ===================================================================
 --- /dev/null
@@ -474,7 +473,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/webgl_capability_policy.
 +}  // namespace blink
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_WEBGL_CAPABILITY_POLICY_H_
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/canvas_noising_helper.cc

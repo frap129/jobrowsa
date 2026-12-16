@@ -118,7 +118,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/geometry_adapter.cc
 +
 +}  // namespace helium_noise
 +}  // namespace blink
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/geometry_adapter.h
 ===================================================================
 --- /dev/null
@@ -160,7 +159,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/geometry_adapter.h
 +}  // namespace blink
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_GEOMETRY_ADAPTER_H_
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/geometry_policy.cc
 ===================================================================
 --- /dev/null
@@ -390,7 +388,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/geometry_policy.cc
 +
 +}  // namespace helium_noise
 +}  // namespace blink
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/geometry_policy.h
 ===================================================================
 --- /dev/null
@@ -446,7 +443,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/geometry_policy.h
 +}  // namespace blink
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_GEOMETRY_POLICY_H_
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/css/media_values.cc
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/css/media_values.cc

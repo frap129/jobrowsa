@@ -13,7 +13,7 @@ See the License for the specific language governing permissions and limitations 
 diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_ui_prefs.cc
 --- a/chrome/browser/ui/browser_ui_prefs.cc
 +++ b/chrome/browser/ui/browser_ui_prefs.cc
-@@ -181,7 +181,7 @@
+@@ -198,7 +198,7 @@
                                  false);
  #endif
    registry->RegisterStringPref(prefs::kWebRTCIPHandlingPolicy,
@@ -22,32 +22,23 @@ diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_u
    registry->RegisterListPref(prefs::kWebRTCIPHandlingUrl, base::ListValue());
    registry->RegisterBooleanPref(prefs::kWebRTCPostQuantumKeyAgreement, false);
    registry->RegisterStringPref(prefs::kWebRTCUDPPortRange, std::string());
-@@ -198,6 +198,13 @@
+@@ -211,6 +211,13 @@
+
+   registry->RegisterBooleanPref(prefs::kCopyPageUrlShortcut, true);
+   registry->RegisterBooleanPref(prefs::kVerticalCollapseShortcut, true);
++
 +  registry->RegisterBooleanPref(prefs::kWebRtcEventLogCollectionAllowed, false);
 +  registry->RegisterListPref(prefs::kWebRtcLocalIpsAllowedUrls);
 +  registry->RegisterBooleanPref(prefs::kWebRtcTextLogCollectionAllowed, false);
 +  registry->RegisterListPref(
 +      prefs::kWebRTCDiagnosticLogCollectionAllowedForOrigins,
 +      base::ListValue());
-+
+
    // We need to register the type of these preferences in order to query
    // them even though they're only typically controlled via policy.
-   registry->RegisterBooleanPref(policy::policy_prefs::kHideWebStoreIcon, true);
-
- #if BUILDFLAG(IS_MAC)
-   // This really belongs in platform code, but there's no good place to
-@@ -228,7 +228,7 @@
- 
-   registry->RegisterBooleanPref(prefs::kEnterpriseHardwarePlatformAPIEnabled,
-                                 false);
--  registry->RegisterBooleanPref(prefs::kUserFeedbackAllowed, true);
-+  registry->RegisterBooleanPref(prefs::kUserFeedbackAllowed, false);
-   registry->RegisterBooleanPref(
-       prefs::kExternalProtocolDialogShowAlwaysOpenCheckbox, true);
-   registry->RegisterBooleanPref(prefs::kScreenCaptureAllowed, true);
-@@ -264,7 +264,7 @@
+@@ -286,7 +293,7 @@
    }
- 
+
    registry->RegisterBooleanPref(
 -      prefs::kHttpsOnlyModeEnabled, false,
 +      prefs::kHttpsOnlyModeEnabled, true,
@@ -55,10 +46,9 @@ diff --git a/chrome/browser/ui/browser_ui_prefs.cc b/chrome/browser/ui/browser_u
    registry->RegisterBooleanPref(
        prefs::kHttpsFirstBalancedMode, false,
 diff --git a/chrome/browser/download/download_prefs.cc b/chrome/browser/download/download_prefs.cc
-index 0ee8c793a0..68e5df095e 100644
 --- a/chrome/browser/download/download_prefs.cc
 +++ b/chrome/browser/download/download_prefs.cc
-@@ -284,7 +284,7 @@ void DownloadPrefs::RegisterProfilePrefs(
+@@ -354,7 +354,7 @@
      user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterBooleanPref(
        prefs::kPromptForDownload,

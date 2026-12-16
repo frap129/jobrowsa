@@ -11,23 +11,21 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/content/public/common/content_features.cc b/content/public/common/content_features.cc
-index 57f1ff40ca..7710b79362 100644
 --- a/content/public/common/content_features.cc
 +++ b/content/public/common/content_features.cc
-@@ -195,7 +195,7 @@ BASE_FEATURE(kCapturedSurfaceControlKillswitch,
+@@ -264,7 +264,7 @@
  // Clear the window.name property for the top-level cross-site navigations that
  // swap BrowsingContextGroups(BrowsingInstances).
  BASE_FEATURE(kClearCrossSiteCrossBrowsingContextGroupWindowName,
 -             base::FEATURE_DISABLED_BY_DEFAULT);
 +             base::FEATURE_ENABLED_BY_DEFAULT);
 
- BASE_FEATURE(kCompositeBGColorAnimation, base::FEATURE_DISABLED_BY_DEFAULT);
- 
+ // Defer Session Storage scavenging to avoid LevelDB initialization blocking
+ // the critical path of startup.
 diff --git a/third_party/blink/renderer/core/loader/document_loader.cc b/third_party/blink/renderer/core/loader/document_loader.cc
-index 85c4d912e2fdb..d03099ab283f0 100644
 --- a/third_party/blink/renderer/core/loader/document_loader.cc
 +++ b/third_party/blink/renderer/core/loader/document_loader.cc
-@@ -2854,7 +2854,7 @@ void DocumentLoader::CommitNavigation() {
+@@ -3286,7 +3286,7 @@
      // that the name would be nulled and if the name is accessed after we will
      // fire a UseCounter. If we decide to move forward with this change, we'd
      // actually clean the name here.
@@ -35,12 +33,12 @@ index 85c4d912e2fdb..d03099ab283f0 100644
 +    frame_->Tree().SetName(g_null_atom);
      frame_->Tree().ExperimentalSetNulledName();
    }
- 
-@@ -2865,6 +2865,7 @@ void DocumentLoader::CommitNavigation() {
+
+@@ -3297,6 +3297,7 @@
      // TODO(shuuran): CrossSiteCrossBrowsingContextGroupSetNulledName will just
      // record the fact that the name would be nulled and if the name is accessed
      // after we will fire a UseCounter.
 +    frame_->Tree().SetName(g_null_atom);
      frame_->Tree().CrossSiteCrossBrowsingContextGroupSetNulledName();
    }
- 
+

@@ -11,13 +11,12 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/content/common/gpu_pre_sandbox_hook_linux.cc b/content/common/gpu_pre_sandbox_hook_linux.cc
-index 2e53794fa3..df1060cbd0 100644
 --- a/content/common/gpu_pre_sandbox_hook_linux.cc
 +++ b/content/common/gpu_pre_sandbox_hook_linux.cc
-@@ -56,6 +56,14 @@ inline bool IsChromeOS() {
+@@ -56,6 +56,14 @@
  #endif
  }
- 
+
 +inline bool IsLinux() {
 +#if BUILDFLAG(IS_LINUX)
 +  return true;
@@ -29,19 +28,19 @@ index 2e53794fa3..df1060cbd0 100644
  inline bool UseChromecastSandboxAllowlist() {
  #if BUILDFLAG(ENABLE_CHROMECAST_GPU_SANDBOX_ALLOWLIST)
    return true;
-@@ -86,7 +94,7 @@ inline bool UseV4L2Codec(
+@@ -86,7 +94,7 @@
  static const char kMaliConfPath[] = "/etc/mali_platform.conf";
  #endif
- 
+
 -#if BUILDFLAG(IS_CHROMEOS) && defined(__aarch64__)
 +#if defined(__aarch64__)
  static const char kLibGlesPath[] = "/usr/lib64/libGLESv2.so.2";
  static const char kLibEglPath[] = "/usr/lib64/libEGL.so.1";
  static const char kLibMaliPath[] = "/usr/lib64/libmali.so";
-@@ -115,6 +123,18 @@ void AddStandardChromeOsPermissions(
+@@ -115,6 +123,18 @@
    }
  }
- 
+
 +void AddLibGalliumPermissionsLinux(
 +    std::vector<BrokerFilePermission>* permissions,
 +    const std::string driver_version) {
@@ -57,19 +56,10 @@ index 2e53794fa3..df1060cbd0 100644
  void AddV4L2GpuPermissions(
      std::vector<BrokerFilePermission>* permissions,
      const sandbox::policy::SandboxSeccompBPF::Options& options) {
-@@ -292,6 +312,52 @@ void AddAmdGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
-   }
- }
- 
-+void AddAmdGpuPermissionsLinux(std::vector<BrokerFilePermission>* permissions) {
-+  static const char* const kReadOnlyList[] = {
-+      // Trivalent added
-+      "/usr/lib64/libwayland-server.so.0",
-+      "/usr/lib64/gbm/dri_gbm.so",
-+      "/usr/lib64/dri/iHD_drv_video.so",
-+      // To support threads in mesa we use --gpu-sandbox-start-early and
-+      // that requires the following libs and files to be accessible.
-+      "/etc/ld.so.cache",
+@@ -255,6 +275,52 @@
+       "/etc/ld.so.cache",
+       // To support threads in mesa we use --gpu-sandbox-start-early and
+       // that requires the following libs and files to be accessible.
 +      "/usr/lib64/libEGL.so.1",
 +      "/usr/lib64/libGLESv2.so.2",
 +      "/usr/lib64/libglapi.so.0",
@@ -107,13 +97,22 @@ index 2e53794fa3..df1060cbd0 100644
 +  }
 +}
 +
- void AddNvidiaGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
-   static const char* const kReadOnlyList[] = {
-       // To support threads in mesa we use --gpu-sandbox-start-early and
-@@ -319,6 +385,61 @@ void AddNvidiaGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
++void AddAmdGpuPermissionsLinux(std::vector<BrokerFilePermission>* permissions) {
++  static const char* const kReadOnlyList[] = {
++      // Trivalent added
++      "/usr/lib64/libwayland-server.so.0",
++      "/usr/lib64/gbm/dri_gbm.so",
++      "/usr/lib64/dri/iHD_drv_video.so",
++      // To support threads in mesa we use --gpu-sandbox-start-early and
++      // that requires the following libs and files to be accessible.
++      "/etc/ld.so.cache",
+       "/usr/lib64/libEGL.so.1",
+       "/usr/lib64/libGLESv2.so.2",
+       "/usr/lib64/libglapi.so.0",
+@@ -319,8 +385,93 @@
    AddDrmGpuPermissions(permissions);
  }
- 
+
 +void AddNvidiaGpuPermissionsLinux(std::vector<BrokerFilePermission>* permissions) {
 +  static const char* const kReadOnlyList[] = {
 +      // Trivalent added
@@ -171,19 +170,6 @@ index 2e53794fa3..df1060cbd0 100644
 +
  void AddIntelGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
    static const char* const kReadOnlyList[] = {
-       // To support threads in mesa we use --gpu-sandbox-start-early and
-@@ -343,6 +464,36 @@ void AddIntelGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
-   AddDrmGpuPermissions(permissions);
- }
- 
-+void AddIntelGpuPermissionsLinux(std::vector<BrokerFilePermission>* permissions) {
-+  static const char* const kReadOnlyList[] = {
-+      // Trivalent added
-+      "/usr/lib64/gbm/dri_gbm.so",
-+      "/usr/lib64/dri/iHD_drv_video.so",
-+      "/usr/lib64/libsensors.so.4",
-+      "/usr/lib64/libdrm_intel.so.1",
-+      "/usr/lib64/libpciaccess.so.0",
 +      // To support threads in mesa we use --gpu-sandbox-start-early and
 +      // that requires the following libs and files to be accessible.
 +      "/usr/lib64/libgallium_dri.so",
@@ -206,13 +192,21 @@ index 2e53794fa3..df1060cbd0 100644
 +  AddDrmGpuPermissions(permissions);
 +}
 +
- void AddVirtIOGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
-   static const char* const kReadOnlyList[] = {
-       "/etc/ld.so.cache",
-@@ -387,6 +538,57 @@ void AddVirtIOGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
++void AddIntelGpuPermissionsLinux(std::vector<BrokerFilePermission>* permissions) {
++  static const char* const kReadOnlyList[] = {
++      // Trivalent added
++      "/usr/lib64/gbm/dri_gbm.so",
++      "/usr/lib64/dri/iHD_drv_video.so",
++      "/usr/lib64/libsensors.so.4",
++      "/usr/lib64/libdrm_intel.so.1",
++      "/usr/lib64/libpciaccess.so.0",
+       // To support threads in mesa we use --gpu-sandbox-start-early and
+       // that requires the following libs and files to be accessible.
+       "/usr/lib64/libgallium_dri.so",
+@@ -387,6 +538,57 @@
    AddDrmGpuPermissions(permissions);
  }
- 
+
 +void AddVirtIOGpuPermissionsLinux(std::vector<BrokerFilePermission>* permissions) {
 +  static const char* const kReadOnlyList[] = {
 +      // Trivalent added
@@ -266,11 +260,11 @@ index 2e53794fa3..df1060cbd0 100644
 +
  void AddArmGpuPermissions(std::vector<BrokerFilePermission>* permissions) {
    static const char kLdSoCache[] = "/etc/ld.so.cache";
- 
-@@ -565,6 +767,18 @@ bool LoadAmdGpuLibraries() {
+
+@@ -565,6 +767,18 @@
    return true;
  }
- 
+
 +bool LoadAmdGpuLinuxLibraries() {
 +  const char* radeonsi_lib = "/usr/lib64/dri/radeonsi_dri.so";
 +#if defined(DRI_DRIVER_DIR)
@@ -286,7 +280,7 @@ index 2e53794fa3..df1060cbd0 100644
  bool LoadNvidiaLibraries() {
    // The driver may lazily load several XCB libraries. It's not an error on
    // wayland-only systems for them to be missing.
-@@ -609,7 +823,7 @@ sandbox::syscall_broker::BrokerCommandSet CommandSetForGPU(
+@@ -609,7 +823,7 @@
    command_set.set(sandbox::syscall_broker::COMMAND_ACCESS);
    command_set.set(sandbox::syscall_broker::COMMAND_OPEN);
    command_set.set(sandbox::syscall_broker::COMMAND_STAT);
@@ -295,7 +289,7 @@ index 2e53794fa3..df1060cbd0 100644
        (options.use_amd_specific_policies ||
         options.use_intel_specific_policies ||
         options.use_nvidia_specific_policies ||
-@@ -656,6 +870,32 @@ std::vector<BrokerFilePermission> FilePermissionsForGpu(
+@@ -656,6 +870,32 @@
      }
      return permissions;
    }
@@ -325,10 +319,10 @@ index 2e53794fa3..df1060cbd0 100644
 +    }
 +    return permissions;
 +  }
- 
+
    if (UseChromecastSandboxAllowlist()) {
      if (UseV4L2Codec(options)) {
-@@ -683,11 +923,14 @@ bool LoadLibrariesForGpu(
+@@ -683,11 +923,14 @@
        if (!LoadAmdGpuLibraries())
          return false;
      }
@@ -349,10 +343,9 @@ index 2e53794fa3..df1060cbd0 100644
    }
    if (options.use_nvidia_specific_policies)
 diff --git a/content/gpu/gpu_main.cc b/content/gpu/gpu_main.cc
-index 4dafd53f61..ecb30836c1 100644
 --- a/content/gpu/gpu_main.cc
 +++ b/content/gpu/gpu_main.cc
-@@ -544,6 +544,7 @@ bool StartSandboxLinux(gpu::GpuWatchdogThread* watchdog_thread,
+@@ -570,6 +570,7 @@
        else if (angle::IsNVIDIA(gpu.vendor_id))
          sandbox_options.use_nvidia_specific_policies = true;
      }
@@ -361,24 +354,24 @@ index 4dafd53f61..ecb30836c1 100644
    sandbox_options.accelerated_video_decode_enabled =
        !gpu_prefs.disable_accelerated_video_decode;
 diff --git a/content/public/browser/gpu_utils.cc b/content/public/browser/gpu_utils.cc
-index e263d95cc3..8359e1440d 100644
 --- a/content/public/browser/gpu_utils.cc
 +++ b/content/public/browser/gpu_utils.cc
-@@ -30,6 +30,10 @@
+@@ -29,6 +29,10 @@
+ #include "third_party/blink/public/common/features.h"
  #include "ui/gfx/switches.h"
  #include "ui/gl/gl_features.h"
- 
++
 +#if BUILDFLAG(IS_LINUX)
 +#include "third_party/re2/src/re2/re2.h"
 +#endif
-+
+
  namespace {
- 
- void KillGpuProcessImpl(content::GpuProcessHost* host) {
-@@ -83,6 +87,23 @@ const gpu::GpuPreferences GetGpuPreferencesFromCommandLine() {
+
+@@ -80,6 +84,23 @@
+
    gpu_preferences.gpu_sandbox_start_early =
        command_line->HasSwitch(switches::kGpuSandboxStartEarly);
- 
++
 +  gpu_preferences.gpu_sandbox_linux =
 +#if BUILDFLAG(IS_LINUX)
 +      !command_line->HasSwitch("disable-gpu-sandbox-linux");
@@ -395,18 +388,16 @@ index e263d95cc3..8359e1440d 100644
 +      gpu_preferences.gallium_version = libgalliumVersion;
 +  }
 +#endif
-+
+
    gpu_preferences.enable_vulkan_protected_memory =
        command_line->HasSwitch(switches::kEnableVulkanProtectedMemory);
-   gpu_preferences.disable_vulkan_fallback_to_gl_for_testing =
 diff --git a/gpu/config/gpu_preferences.h b/gpu/config/gpu_preferences.h
-index 841774d3e5..2c7225e9a6 100644
 --- a/gpu/config/gpu_preferences.h
 +++ b/gpu/config/gpu_preferences.h
-@@ -135,6 +135,12 @@ struct GPU_CONFIG_EXPORT GpuPreferences {
+@@ -137,6 +137,12 @@
    // Starts the GPU sandbox before creating a GL context.
    bool gpu_sandbox_start_early = false;
- 
+
 +  // LibGallium library version for sandbox whitelist.
 +  std::string gallium_version;
 +
@@ -415,25 +406,23 @@ index 841774d3e5..2c7225e9a6 100644
 +
    // Enables using CODECAPI_AVLowLatencyMode. Windows only.
    bool enable_low_latency_dxva = true;
- 
+
 diff --git a/gpu/ipc/common/gpu_preferences.mojom b/gpu/ipc/common/gpu_preferences.mojom
-index 836385e6ff..4e678dc0ad 100644
 --- a/gpu/ipc/common/gpu_preferences.mojom
 +++ b/gpu/ipc/common/gpu_preferences.mojom
-@@ -58,6 +58,8 @@ struct GpuPreferences {
+@@ -59,6 +59,8 @@
    bool gpu_startup_dialog;
    bool disable_gpu_watchdog;
    bool gpu_sandbox_start_early;
 +  bool gpu_sandbox_linux;
 +  string gallium_version;
- 
+
    // TODO(http://crbug.com/676224) Support preprocessing of mojoms. Following
    // variables should be used on Windows only.
 diff --git a/gpu/ipc/common/gpu_preferences_mojom_traits.h b/gpu/ipc/common/gpu_preferences_mojom_traits.h
-index 2f0216e084..a30f35e9dd 100644
 --- a/gpu/ipc/common/gpu_preferences_mojom_traits.h
 +++ b/gpu/ipc/common/gpu_preferences_mojom_traits.h
-@@ -195,6 +195,9 @@ struct GPU_IPC_COMMON_EXPORT StructTraits<gpu::mojom::GpuPreferencesDataView,
+@@ -199,6 +199,9 @@
      out->gpu_startup_dialog = prefs.gpu_startup_dialog();
      out->disable_gpu_watchdog = prefs.disable_gpu_watchdog();
      out->gpu_sandbox_start_early = prefs.gpu_sandbox_start_early();
@@ -441,9 +430,9 @@ index 2f0216e084..a30f35e9dd 100644
 +    if (!prefs.ReadGalliumVersion(&out->gallium_version))
 +      return false;
      out->enable_low_latency_dxva = prefs.enable_low_latency_dxva();
-     out->enable_zero_copy_dxgi_video = prefs.enable_zero_copy_dxgi_video();
      out->enable_nv12_dxgi_video = prefs.enable_nv12_dxgi_video();
-@@ -306,6 +309,12 @@ struct GPU_IPC_COMMON_EXPORT StructTraits<gpu::mojom::GpuPreferencesDataView,
+     out->disable_software_rasterizer = prefs.disable_software_rasterizer();
+@@ -308,6 +311,12 @@
    static bool gpu_sandbox_start_early(const gpu::GpuPreferences& prefs) {
      return prefs.gpu_sandbox_start_early;
    }
@@ -457,7 +446,6 @@ index 2f0216e084..a30f35e9dd 100644
      return prefs.enable_low_latency_dxva;
    }
 diff --git a/gpu/ipc/service/gpu_init.cc b/gpu/ipc/service/gpu_init.cc
-index 1c728a460b..b489f6ba13 100644
 --- a/gpu/ipc/service/gpu_init.cc
 +++ b/gpu/ipc/service/gpu_init.cc
 @@ -57,6 +57,10 @@
@@ -471,7 +459,7 @@ index 1c728a460b..b489f6ba13 100644
  #if BUILDFLAG(IS_OZONE)
  #if BUILDFLAG(ENABLE_VULKAN)
  #include "gpu/command_buffer/service/drm_modifiers_filter_vulkan.h"
-@@ -431,6 +435,14 @@ VulkanImplementation* GpuInitLegacy::vulkan_implementation() {
+@@ -431,6 +435,14 @@
  #endif
  }
 
@@ -486,7 +474,7 @@ index 1c728a460b..b489f6ba13 100644
  bool GpuInitLegacy::InitializeAndStartSandbox(
      base::CommandLine* command_line,
      const GpuPreferences& gpu_preferences) {
-@@ -503,7 +515,23 @@ bool GpuInitLegacy::InitializeAndStartSandbox(
+@@ -503,7 +515,23 @@
  #endif
 
  #if BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS)
@@ -511,7 +499,7 @@ index 1c728a460b..b489f6ba13 100644
  #else   // !(BUILDFLAG(IS_LINUX) || BUILDFLAG(IS_CHROMEOS))
    // For some reasons MacOSX's VideoToolbox might crash when called after
    // initializing GL, see crbug.com/1047643 and crbug.com/871280. On other
-@@ -545,7 +573,7 @@ bool GpuInitLegacy::InitializeAndStartSandbox(
+@@ -545,7 +573,7 @@
    // On Chrome OS ARM Mali, GPU driver userspace creates threads when
    // initializing a GL context, so start the sandbox early.
    // TODO(zmo): Need to collect OS version before this.
@@ -521,14 +509,13 @@ index 1c728a460b..b489f6ba13 100644
          watchdog_thread_.get(), &gpu_info_, gpu_preferences_);
      attempted_startsandbox = true;
 diff --git a/sandbox/policy/linux/sandbox_seccomp_bpf_linux.h b/sandbox/policy/linux/sandbox_seccomp_bpf_linux.h
-index 7fe9953416..1b660058c4 100644
 --- a/sandbox/policy/linux/sandbox_seccomp_bpf_linux.h
 +++ b/sandbox/policy/linux/sandbox_seccomp_bpf_linux.h
-@@ -32,6 +32,7 @@ class SANDBOX_POLICY_EXPORT SandboxSeccompBPF {
+@@ -32,6 +32,7 @@
      // Options for GPU's PreSandboxHook.
      bool accelerated_video_decode_enabled = false;
      bool accelerated_video_encode_enabled = false;
 +    std::string driver_version;
    };
- 
+
    SandboxSeccompBPF() = delete;

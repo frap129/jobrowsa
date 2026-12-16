@@ -104,7 +104,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/font_cohort.h
 +}  // namespace blink
 +
 +#endif  // THIRD_PARTY_BLINK_RENDERER_CORE_HELIUM_NOISE_FONT_COHORT_H_
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/font_cohort.cc
 ===================================================================
 --- /dev/null
@@ -368,7 +367,6 @@ Index: src/third_party/blink/renderer/core/helium_noise/font_cohort.cc
 +
 +}  // namespace helium_noise
 +}  // namespace blink
-\ No newline at end of file
 Index: src/third_party/blink/renderer/core/helium_noise/build.gni
 ===================================================================
 --- src.orig/third_party/blink/renderer/core/helium_noise/build.gni

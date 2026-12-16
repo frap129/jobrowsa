@@ -11,10 +11,9 @@ distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, e
 See the License for the specific language governing permissions and limitations under the License.
 ---
 diff --git a/components/lens/lens_features.cc b/components/lens/lens_features.cc
-index 5775195551..38ad4dfe39 100644
 --- a/components/lens/lens_features.cc
 +++ b/components/lens/lens_features.cc
-@@ -16,16 +16,12 @@
+@@ -16,7 +16,7 @@
 
  namespace lens::features {
 
@@ -23,20 +22,10 @@ index 5775195551..38ad4dfe39 100644
 
  BASE_FEATURE(kShowContextualTasksMenuIcon, base::FEATURE_ENABLED_BY_DEFAULT);
 
- BASE_FEATURE(kLensOverlay,
--#if BUILDFLAG(IS_ANDROID) || BUILDFLAG(IS_IOS)
-              base::FEATURE_DISABLED_BY_DEFAULT
--#else
--             base::FEATURE_ENABLED_BY_DEFAULT
--#endif
- );
-
- BASE_FEATURE(kLensOverlayAndroid, base::FEATURE_DISABLED_BY_DEFAULT);
 diff --git a/components/lens/lens_overlay_permission_utils.cc b/components/lens/lens_overlay_permission_utils.cc
-index 067786be500bb..7a4a55167693f 100644
 --- a/components/lens/lens_overlay_permission_utils.cc
 +++ b/components/lens/lens_overlay_permission_utils.cc
-@@ -17,7 +17,7 @@ namespace prefs {
+@@ -17,7 +17,7 @@
  void RegisterProfilePrefs(user_prefs::PrefRegistrySyncable* registry) {
    registry->RegisterIntegerPref(
        kLensOverlaySettings,
@@ -44,4 +33,4 @@ index 067786be500bb..7a4a55167693f 100644
 +      static_cast<int>(LensOverlaySettingsPolicyValue::kDisabled));
    registry->RegisterIntegerPref(kLensOverlayNonBlockingPrivacyNoticeShownCount,
                                  0);
- 
+
