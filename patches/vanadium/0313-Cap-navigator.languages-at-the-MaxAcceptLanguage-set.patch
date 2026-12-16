@@ -84,21 +84,3 @@ index a333624eaee89..7ae881b13f8a1 100644
      languages_dirty_ = false;
    }
  }
-diff --git a/third_party/blink/tools/blinkpy/presubmit/audit_non_blink_usage.py b/third_party/blink/tools/blinkpy/presubmit/audit_non_blink_usage.py
-index 674ecd69801aa..c28082f016b60 100755
---- a/third_party/blink/tools/blinkpy/presubmit/audit_non_blink_usage.py
-+++ b/third_party/blink/tools/blinkpy/presubmit/audit_non_blink_usage.py
-@@ -2890,6 +2890,13 @@ _CONFIG = [
-             'subresource_filter::ScopedRule',
-         ],
-     },
-+    {
-+        'paths': ['third_party/blink/renderer/core/frame/navigator_language.cc'],
-+        'allowed': [
-+            'language::kMaxAcceptLanguage',
-+            'language::kReduceAcceptLanguageCount',
-+        ],
-+    },
-     {
-         'paths': [
-             'third_party/blink/renderer/core/frame/web_frame_widget_impl.cc',

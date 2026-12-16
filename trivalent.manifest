@@ -95,7 +95,7 @@ patches/third_party/vanadium/0131-enable-partitioning-connections-by-default.pat
 patches/third_party/vanadium/0090-disable-media-router-by-default.patch cc71d7dbb033f9de0e8d301dee3897e27c3e4654 pristine
 patches/third_party/vanadium/0093-disable-safe-browsing-reporting-opt-in-by-default.patch 5572fb3d6f93a21e5820925847e86ef80ab846ef dropped
 patches/third_party/vanadium/0127-require-HTTPS-for-component-updates.patch 8ea0c70ebfac26f8a428e7b935411c7cc539d214 pristine
-patches/third_party/vanadium/0313-Cap-navigator.languages-at-the-MaxAcceptLanguage-set.patch 49c6abfd14a9d41313d8e11f72e09137306e3444 pristine
+patches/third_party/vanadium/0313-Cap-navigator.languages-at-the-MaxAcceptLanguage-set.patch 49c6abfd14a9d41313d8e11f72e09137306e3444 adapted
 patches/third_party/vanadium/0086-disable-third-party-cookies-by-default.patch b32bd9f37572118b1ec583a77b3f855ddf264018 dropped
 patches/third_party/vanadium/0080-disable-hyperlink-auditing-by-default.patch 30e7c52c9fcca5d56f8f63fb365cba44f4a2424f dropped
 patches/third_party/vanadium/0117-disable-fetching-optimization-guides-by-default.patch 5de8a9e76a4ab2ab2f25721a5a211a857166956e pristine
