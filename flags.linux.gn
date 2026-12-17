@@ -1,6 +1,9 @@
 is_official_build=true
 is_debug=false
 use_kerberos=true
+# Trivalent's patch set carries warnings it builds upstream with warnings not
+# treated as errors; keep them visible without failing the build.
+treat_warnings_as_errors=false
 # rtc_link_pipewire stays at upstream's default (false): the sysroot's
 # PipeWire 0.3.65 headers predate the vendored 1.6 API WebRTC 153 compiles
 # against (spa_pod_type_size), so Trivalent's rtc_link_pipewire=true breaks
